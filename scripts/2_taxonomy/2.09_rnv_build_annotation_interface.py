@@ -125,7 +125,7 @@ html = HTML.read_text()   # the main page is the template, also for --smoke
 block = "// BEGIN ITEMS\nconst ITEMS = " + json.dumps(items, indent=1, ensure_ascii=False) + ";\n// END ITEMS"
 html = re.sub(r"// BEGIN ITEMS.*?// END ITEMS", lambda m: block, html, flags=re.S)
 if args.smoke:   # its own saved progress, and a visible title, so it is not mistaken for the real thing
-    html = html.replace('"ddp_annotation_v1"', '"ddp_annotation_smoke"').replace("<title>DDP path annotation</title>", "<title>DDP path annotation (SMOKE TEST)</title>")
+    html = html.replace('"ddp_annotation_v2"', '"ddp_annotation_smoke_v2"').replace("<title>DDP path annotation</title>", "<title>DDP path annotation (SMOKE TEST)</title>")
     html = html.replace("<h1>Annotating paths in Digital Data Packages</h1>", "<h1>SMOKE TEST: Annotating paths in Digital Data Packages</h1>")
 out_file.write_text(html)
 print(f"{len(items)} paths ({len(items) - len(missing)} with predictions) -> {out_file}")
