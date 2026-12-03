@@ -15,6 +15,7 @@
   .path { font:15px/1.4 ui-monospace,monospace; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px; word-break:break-all; }
   .platform { font-size:13px; color:var(--muted); margin:16px 0 4px; }
   h2 { font-size:17px; margin:20px 0 8px; }
+  h3 { font-size:15px; margin:14px 0 6px; }
   .opt { display:block; width:100%; text-align:left; background:var(--card); color:var(--fg); border:1px solid var(--line);
          border-radius:8px; padding:12px 14px; margin:0 0 8px; font:inherit; cursor:pointer; }
   .opt:hover { border-color:var(--accent); }
@@ -97,26 +98,56 @@
   </div>
 </main>
 <template id="instrText">
+  <p><i>Codebook of 3 December 2026.</i> New since 20 November: category 6 is split into <b>6a</b> and <b>6b</b>, there are two new categories (<b>16. Third-party content</b> and <b>17. Unshared content</b>) and there are more decision rules.</p>
   <h2>Steps</h2>
   <ol>
     <li>Read the path. Use every part of it: platform, folder names, file name and field names.</li>
     <li>Choose the best fitting label. Hover over an option to see its definition.</li>
-    <li>If none of the suggested labels fits, choose <b>None of the above</b>. A table with all 15 labels and their definitions appears; pick one there.</li>
+    <li>If none of the suggested labels fits, choose <b>None of the above</b>. A table with all labels and their definitions appears; pick one there.</li>
     <li>If the path does not give you enough information to decide, choose <b>I cannot decide</b> and explain why in the text box that appears.</li>
     <li>Only if you chose <b>None of the above</b>: write a rationale of one or two sentences explaining why the label fits its definition and why none of the suggestions did. Otherwise no rationale is needed.</li>
   </ol>
+  <p><b>One path, one label.</b> The categories are mutually exclusive: give every path exactly one label. If a path seems to fit two, use the decision rules below to choose.</p>
   <h2>Overarching categories</h2>
-  <p>The 15 labels are grouped under three overarching categories. These explain the structure; they are never a label themselves.</p>
+  <p>The labels are grouped under three overarching categories. These explain the structure; they are never a label themselves.</p>
   <ul>
     <li><b>Service-provider-related data:</b> data the platform records automatically about how its systems are used. These are technical and analytical records, not things the user chose to share.</li>
-    <li><b>User-related data: semantically specified:</b> data about the user stored in fixed, predefined fields, so each value has a set meaning (for example a birthdate field or a list of followers). This sets it apart from free text and media, where the user decides what the content is.</li>
-    <li><b>User-related data: semantically unspecified:</b> data where the platform only provides an empty container (a text field, a JSON string or an HTML block) and the user decides what goes in it. You need to read, watch or listen to it to know what it means. It covers both text and media: photos, videos and voice notes.</li>
+    <li><b>User-related data: semantically specified:</b> data about the user stored in fixed, predefined fields, so each value has a set meaning (for example a birthdate field or a list of followers). This sets it apart from free text and media, where a person decides what the content is.</li>
+    <li><b>User-related data: semantically unspecified:</b> data where the platform only provides an empty container (a text field, a JSON string or an HTML block) and a person decides what goes in it: usually the user, in category 16 someone else. You need to read, watch or listen to it to know what it means. It covers both text and media: photos, videos and voice notes.</li>
   </ul>
   <h2>Decision rules</h2>
+  <h3>Who recorded it: the platform or the user</h3>
   <ul>
-    <li><b>Network (ego ties)</b> is strictly for interpersonal connections. <b>Ratings and interests</b> covers following organizations and subscribing to channels. If a file holds both, choose what it mainly records and mention the other in your rationale.</li>
-    <li><b>Passive consumption and exposure</b> is what the user was shown; <b>Human-machine dialogue</b> is what the user typed or asked.</li>
+    <li><b>Login data (1) or Mandatory profile fields (5):</b> if the platform recorded the value automatically during logging in (for example the email address in a login history), choose 1. If the user filled it in (for example the email address in a profile or account file), choose 5.</li>
+    <li><b>Login data (1) or Connection / device telemetry (2):</b> device and connection details are 2, even when the platform also uses them to keep logging in safe.</li>
+    <li><b>Connection / device telemetry (2):</b> IP addresses, the advertising ID of the phone, the mobile carrier, and the language and time zone of the device are all 2. So is a city or region that the platform works out from the IP address.</li>
+  </ul>
+  <h3>Settings and permissions</h3>
+  <ul>
+    <li><b>Extended profile: settings (6a) or Location and GPS traces (10):</b> a setting about location (for example whether location sharing is on) is 6a. The location data that was actually collected is 10.</li>
+    <li><b>Location and GPS traces (10):</b> only GPS and other coordinates collected by the sensors of the device or by an app. An IP address is 2, a city the user typed in their profile is 6b, and a place tagged on a post is 9.</li>
+  </ul>
+  <h3>People, groups and interests</h3>
+  <ul>
+    <li><b>Network (ego ties) (7) or Ratings and interests (8):</b> Network is strictly for connections between people. Following an organization, a page or a channel is 8. Lists of accounts the user follows or is followed by are 7: from the path alone we cannot tell whether an account belongs to a friend. If a file holds both, choose what it mainly records and mention the other in your rationale.</li>
+    <li><b>Network (ego ties) (7):</b> friend requests (sent, received or rejected) and removed friends are 7.</li>
+    <li><b>Network (7) or Algorithmic profiles (4):</b> people the platform suggests (for example “People you may know”) are 4.</li>
+    <li><b>Network (7) or Ratings and interests (8):</b> membership of groups is 8.</li>
+    <li><b>Ratings and interests (8):</b> likes, reactions, saved posts, favourites and bookmarks are 8.</li>
+    <li><b>Application / third-party links (3):</b> an app of the same company is still an outside app (for example an Instagram account linked to a Facebook account).</li>
+  </ul>
+  <h3>What the user saw, typed or shared</h3>
+  <ul>
+    <li><b>Passive consumption and exposure (11) or Human-machine dialogue (15):</b> 11 is what the user was shown; 15 is what the user typed or asked. Search terms are always 15, never 8. A page the user visited from the search results is 8.</li>
+    <li><b>Passive consumption (11) or Private communication (13):</b> notifications and emails that the platform sent to the user are 13.</li>
+    <li><b>Contextual tags and mentions (9) or communication (13, 14):</b> a field that records a tag or a mention is 9, even when it is part of a post. In a private or direct message it is 13.</li>
+    <li><b>Private communication (13) or One-to-many communication (14):</b> anything broadcast is 14, even to a restricted audience: a post in a closed Facebook group, a story for “close friends”, a post on a private account. 13 is for direct messages and group chats.</li>
+    <li><b>One-to-many communication (14), Third-party content (16) or Unshared content (17):</b> 14 is free text and media that the user shared. Text and media written by someone else are 16. Text and media that the user wrote but shared with no one are 17.</li>
+  </ul>
+  <h3>The kind of field, not the content</h3>
+  <ul>
     <li>Fixed, predefined fields are <i>semantically specified</i>; free text and media are <i>semantically unspecified</i>.</li>
+    <li>Judge by the kind of field, not by what one platform happens to do. For example, a gender field is 5 even on a platform where filling it in is optional.</li>
   </ul>
 </template>
 <dialog id="help">
@@ -129,22 +160,29 @@
 <script>
 // ---- DATA: replace ITEMS with the LLM output (top5 = category ids, best first) ----
 const CATEGORIES = [
- [1,"Login data","Data the platform needs to recognise the user, let them into their account securely and protect their identity. Examples: usernames, email addresses and timestamps of when the account was accessed.","Service-provider-related data"],
- [2,"Connection / device telemetry","Technical details the platform records automatically about the devices and connections used to reach it. Examples: device type, operating system, hardware, camera model, synced devices, browser information and IP addresses.","Service-provider-related data"],
- [3,"Application / third-party links","Records of outside apps or services that are connected to the user’s account, and the permissions they were given.","Service-provider-related data"],
- [4,"Algorithmic and inferred profiles, usage and screen-time metrics","What the platform itself concludes or measures about the user, rather than what the user stated. Examples: interest categories assigned to the user, screen-time logs and usage metrics.","Service-provider-related data"],
- [5,"Mandatory profile fields","Basic identity details the platform requires when someone creates an account. Examples: legal name, account ID, registration date, date of birth and gender.","User-related data: semantically specified"],
- [6,"Extended profile (settings)","Optional settings and choices the user made in predefined fields. Examples: account settings, notification preferences, education history and registries of personal assets.","User-related data: semantically specified"],
- [7,"Network (ego ties)","Connections between the user and other people on the platform. Examples: friend lists, follower and following lists, and connection tables. Use strictly for interpersonal connections.","User-related data: semantically specified"],
- [8,"Ratings and interests","Traces that show what content the user chooses and likes: lifestyle, consumer habits and cultural taste. Examples: following an organization or subscribing to a YouTube channel.","User-related data: semantically specified"],
- [9,"Contextual tags and mentions","Tags and mentions attached to existing content that say who or what it relates to. Examples: photo and post tags, user mentions in comments, @username mentions in tweets.","User-related data: semantically specified"],
- [10,"Location and GPS traces","Ongoing records of where the user’s device was located, such as background location tracking by a smartphone.","User-related data: semantically specified"],
- [11,"Passive consumption and exposure","Records of the content the platform showed the user. The user saw this content; they did not create it. Examples: YouTube watch history and TikTok recommended video feeds.","User-related data: semantically specified"],
- [12,"Profile free text / bio","Free text the user wrote about themselves on their profile, such as a bio. Structured profile fields belong under Mandatory profile fields or Extended profile.","User-related data: semantically unspecified"],
- [13,"Private communication","Messages and media sent to one person or to a closed group. Examples: direct messages, group chats, voice notes and shared media.","User-related data: semantically unspecified"],
- [14,"One-to-many communication","Free text and media the user shares with a broad audience. Examples: public status updates, posts, shared links, stories and, most of all, comments.","User-related data: semantically unspecified"],
- [15,"Human-machine dialogue","What the user typed to a system in their own words: search queries and conversations with AI chatbots. Unlike Passive consumption, this records what the user actively asked or wrote.","User-related data: semantically unspecified"],
+ [1,"Login data","Data the platform needs to recognise the user, let them into their account securely and protect their identity: data that provides evidence of a claimed identity. Examples: usernames, email addresses and timestamps of when the account was accessed, as recorded by the platform during logging in. A username or email address the user filled in is 5; device and connection details are 2.","Service-provider-related data"],
+ [2,"Connection / device telemetry","Technical details the platform records automatically about the devices and connections used to reach it. Examples: device type, operating system, hardware, camera model, synced devices, browser information, IP addresses, the advertising ID of the phone, the mobile carrier, and the language and time zone of the device. A city or region worked out from the IP address is also 2.","Service-provider-related data"],
+ [3,"Application / third-party links","Records of outside apps or services that are connected to the user’s account, and the permissions they were given. An app of the same company counts as an outside app (for example an Instagram account linked to a Facebook account).","Service-provider-related data"],
+ [4,"Algorithmic and inferred profiles, usage and screen-time metrics","What the platform itself concludes or measures about the user, rather than what the user stated. Examples: interest categories assigned to the user, people the platform suggests (“People you may know”), screen-time logs and usage metrics.","Service-provider-related data"],
+ [5,"Mandatory profile fields","Basic identity details the platform requires when someone creates an account. Examples: legal name, account ID, registration date, date of birth and gender. Judge by the kind of field, not by whether this platform actually requires it: a gender field is 5 even where it is optional.","User-related data: semantically specified"],
+ ["6a","Extended profile: settings","Optional settings and choices the user made in predefined fields about how the account and the platform work. Examples: account settings, privacy settings (private or public profile, who can comment, who can send messages), notification preferences, and permissions such as location sharing.","User-related data: semantically specified"],
+ ["6b","Extended profile: optional personal information","Optional facts about the person, given in predefined form fields of the profile. Examples: address, current city, education, work, relationship status, favourite music or films, hobbies and interests.","User-related data: semantically specified"],
+ [7,"Network (ego ties)","Connections between the user and other people on the platform. Examples: friend lists, follower and following lists, friend requests (sent, received or rejected), removed friends and connection tables. Use strictly for interpersonal connections. People suggested by the platform are 4; membership of groups is 8.","User-related data: semantically specified"],
+ [8,"Ratings and interests","Traces that show what content the user chooses and likes: lifestyle, consumer habits and cultural taste. Examples: likes, reactions, saved posts, favourites and bookmarks; following an organization, a page or a YouTube channel; membership of groups; pages visited from search results. The search terms themselves are 15.","User-related data: semantically specified"],
+ [9,"Contextual tags and mentions","Tags and mentions attached to existing content that say who or what it relates to. Examples: photo and post tags, places tagged on posts, user mentions in comments, @username mentions in tweets. Also when part of a post; in a private or direct message it is 13.","User-related data: semantically specified"],
+ [10,"Location and GPS traces","GPS and other coordinates collected by the sensors of the device or by specific apps, such as background location tracking by a smartphone. An IP address (or a city worked out from it) is 2, a city typed in the profile is 6b, a place tagged on a post is 9, a location-sharing setting is 6a.","User-related data: semantically specified"],
+ [11,"Passive consumption and exposure","Records of the content the platform showed the user. The user saw this content; they did not create it. Examples: YouTube watch history and TikTok recommended video feeds. Notifications and emails the platform sent to the user are 13.","User-related data: semantically specified"],
+ [12,"Profile free text / bio","Free text the user wrote about themselves on their profile, such as a bio. Structured profile fields belong under Mandatory profile fields (5) or Extended profile (6a, 6b).","User-related data: semantically unspecified"],
+ [13,"Private communication","Highly directed communication: messages and media sent to one person or to a closed group chat. Examples: direct messages, group chats, voice notes, shared media, and notifications and emails that the platform sent to the user. A post in a closed group or a story for “close friends” is 14.","User-related data: semantically unspecified"],
+ [14,"One-to-many communication","Free text and media the user shared with an audience, broad or restricted. Examples: public status updates, posts, shared links, stories (also for “close friends”), posts in closed groups and, most of all, comments. Content written by others is 16; content shared with no one is 17.","User-related data: semantically unspecified"],
+ [15,"Human-machine dialogue","What the user typed to a system in their own words: search queries and conversations with AI chatbots. Unlike Passive consumption, this records what the user actively asked or wrote. Search terms are always 15, never 8.","User-related data: semantically unspecified"],
+ [16,"Third-party content","New category. Free text and media written by other people that appear in the user’s own spaces. Examples: posts by friends on the user’s timeline and comments by others on the user’s posts. Not 11: there is a relation between the author and the user. A tag or mention of the user is 9.","User-related data: semantically unspecified"],
+ [17,"Unshared content","New category. Text and media the user created but did not share with anyone else. Examples: drafts, posts set to “only me” and notes to self.","User-related data: semantically unspecified"],
 ];
+// The model still uses the 15 labels of 12112026_annotation_instructions_DDP_topology.md: its label 6
+// (Extended profile) is shown as 6a and 6b. ITEMS and the CSV column llm_top5 keep the model's own ids.
+const SPLIT_IDS = {6: ["6a", "6b"]};
+const CODEBOOK = "03122026";
 // BEGIN ITEMS
 const ITEMS = [
  {
@@ -5353,8 +5391,8 @@ const ITEMS = [
 
 const GROUPS = {
  "Service-provider-related data": "Data the platform records automatically about how its systems are used. These are technical and analytical records, not things the user chose to share.",
- "User-related data: semantically specified": "Data about the user stored in fixed, predefined fields, so each value has a set meaning (for example a birthdate field or a list of followers). This sets it apart from free text and media, where the user decides what the content is.",
- "User-related data: semantically unspecified": "Data where the platform only provides an empty container (a text field, a JSON string or an HTML block) and the user decides what goes in it. You need to read, watch or listen to it to know what it means. It covers both text and media: photos, videos and voice notes.",
+ "User-related data: semantically specified": "Data about the user stored in fixed, predefined fields, so each value has a set meaning (for example a birthdate field or a list of followers). This sets it apart from free text and media, where a person decides what the content is.",
+ "User-related data: semantically unspecified": "Data where the platform only provides an empty container (a text field, a JSON string or an HTML block) and a person decides what goes in it: usually the user, in category 16 someone else. You need to read, watch or listen to it to know what it means. It covers both text and media: photos, videos and voice notes.",
 };
 const cat = Object.fromEntries(CATEGORIES.map(c => [c[0], c]));
 const answers = {};   // id -> {label, viaNone, rationale}
@@ -5383,7 +5421,7 @@ function addHover(el, id) {
   el.addEventListener("blur", hideTip);
 }
 
-const KEY = "ddp_annotation_v1";
+const KEY = "ddp_annotation_v2";   // v2: codebook 03122026 (labels 6a, 6b, 16, 17)
 function persist() { try { localStorage.setItem(KEY, JSON.stringify({name:$("name").value, i, answers})); } catch (e) {} }
 function choose(label, viaNone) {
   const a = answers[ITEMS[i].id] || (answers[ITEMS[i].id] = {});
@@ -5403,7 +5441,7 @@ function render(keepTable) {
 
   const noPreds = it.part === 2 || it.top5.length === 0;   // part 2: no suggestions, full list only
   const opts = $("options"); opts.innerHTML = "";
-  (noPreds ? [] : shuffled(it.top5, i)).forEach(id => {
+  (noPreds ? [] : shuffled(it.top5.flatMap(id => SPLIT_IDS[id] || [id]), i)).forEach(id => {
     const b = document.createElement("button");
     b.className = "opt" + (a.label === id && !a.viaNone ? " sel" : "");
     b.textContent = cat[id][1];
@@ -5474,9 +5512,9 @@ $("next").onclick = () => {
 };
 $("download").onclick = () => {
   const q = s => `"${String(s ?? "").replace(/"/g, '""')}"`;
-  const rows = [["annotator","date","id","platform","part","path","label_id","label","chosen_from_full_table","cannot_decide","llm_top5","rationale","cannot_decide_reason"].join(",")];
+  const rows = [["annotator","date","id","platform","part","path","label_id","label","chosen_from_full_table","cannot_decide","llm_top5","rationale","cannot_decide_reason","codebook"].join(",")];
   ITEMS.forEach(it => { const a = answers[it.id] || {};
-    rows.push([$("name").value.trim(), new Date().toISOString().slice(0,10), it.id, it.platform, it.part, it.path, a.label ?? "", a.label ? cat[a.label][1] : "", a.viaNone ? 1 : 0, a.cannot ? 1 : 0, it.top5.join(";"), a.rationale ?? "", a.cannotReason ?? ""].map(q).join(",")); });
+    rows.push([$("name").value.trim(), new Date().toISOString().slice(0,10), it.id, it.platform, it.part, it.path, a.label ?? "", a.label ? cat[a.label][1] : "", a.viaNone ? 1 : 0, a.cannot ? 1 : 0, it.top5.join(";"), a.rationale ?? "", a.cannotReason ?? "", CODEBOOK].map(q).join(",")); });
   const url = URL.createObjectURL(new Blob([rows.join("\n")], {type:"text/csv"}));
   const l = document.createElement("a"); l.href = url; const d = new Date(), pad = n => String(n).padStart(2, "0");
   const date = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
