@@ -22,6 +22,7 @@ import pandas as pd
 
 # PYTHONPATH is the repo root (set by the launcher)
 from src import config
+from src.ingest.cleanPaths import require_no_metadata
 
 
 def read_paths(pattern):
@@ -41,6 +42,7 @@ def main():
 
     for platform in config.PLATFORMS:
         merged = read_paths(os.path.join(config.MERGED_STRUCTURES_DIR, platform, "*.csv"))
+        require_no_metadata(platform, merged, "the merged structures")   # removed in ingest 0.01
         smoke = read_paths(os.path.join(config.sample_dir("smoke"), platform, "*.csv"))
         # annotation examples (2.08) are shown to the annotators, so they must not be annotated themselves
         smoke |= read_paths(os.path.join(config.sample_dir("examples"), platform, "*.csv"))

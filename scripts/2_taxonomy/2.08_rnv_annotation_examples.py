@@ -30,6 +30,7 @@ import pandas as pd
 from src import config
 from src.inference import prompts as p
 from src.inference.taxonomy import label_list
+from src.ingest.cleanPaths import require_no_metadata
 
 
 def read_paths(pattern):
@@ -51,6 +52,7 @@ def make_pool():
     config.require("ROOT_DIR", "DATA_DIR")
     for platform in config.PLATFORMS:
         merged = read_paths(os.path.join(config.MERGED_STRUCTURES_DIR, platform, "*.csv"))
+        require_no_metadata(platform, merged, "the merged structures")   # removed in ingest 0.01
         candidates = sorted(merged - taken_paths(platform))
         n = min(config.EXAMPLES_POOL_N, len(candidates))
         pool = pd.Series(candidates).sample(n=n, random_state=config.SEED).tolist()

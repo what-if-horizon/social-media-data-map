@@ -30,6 +30,16 @@ def is_metadata_path(platform: str, path) -> bool:
     return bool(pattern and isinstance(path, str) and pattern.search(path))
 
 
+def require_no_metadata(platform: str, paths, source: str) -> None:
+    """Stop if `paths` (read from `source`) still hold metadata paths: then `source` was built before 0.01 dropped
+    them, and the ingest has to be run again. The removal itself belongs to the ingest, not to later steps."""
+    meta = sorted({p for p in paths if is_metadata_path(platform, p)})
+    if meta:
+        raise SystemExit(f"{platform}: {len(meta)} paths in {source} are in a metadata file of the export "
+                         f"(for example {meta[0]}). Ingest step 0.01 removes them, so {source} is older than that "
+                         f"step. Run the ingest again from 0.01: make get_unique_paths find_largest_donation merge_csv clean_paths")
+
+
 # Wrapper folders at the start of a path. Applied repeatedly, anchored at the start.
 WRAPPERS = [
     re.compile(r"^ig/"),                                                  # ig/<export>

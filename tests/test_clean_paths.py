@@ -1,7 +1,8 @@
 """The path cleaning of the ingest pipeline (src/ingest/cleanPaths.py): what each rule changes, and what it must not."""
 import pytest
 
-from src.ingest.cleanPaths import clean_path, drop_part_number, is_metadata_path, match_key, split_unit, strip_wrappers
+from src.ingest.cleanPaths import (clean_path, drop_part_number, is_metadata_path, match_key, require_no_metadata,
+                                   split_unit, strip_wrappers)
 
 
 @pytest.mark.parametrize("raw,expected", [
@@ -88,3 +89,12 @@ def test_split_unit(path, unit, field):
 ])
 def test_metadata_paths(plat, path, expected):
     assert is_metadata_path(plat, path) is expected
+
+
+def test_require_no_metadata_stops_on_stale_input():
+    """Input older than ingest 0.01 still has manifest.js paths: stop and say to rerun the ingest."""
+    with pytest.raises(SystemExit, match="0.01"):
+        require_no_metadata("x", ["data/tweets.js/tweet/full_text",
+                                  "data/manifest.js/dataTypes/momentsTweetsMedia/mediaDirectory"], "merged")
+    require_no_metadata("x", ["data/tweets.js/tweet/full_text"], "merged")                 # clean: no error
+    require_no_metadata("facebook", ["data/manifest.js/userInfo/accountId"], "merged")     # rule is per platform

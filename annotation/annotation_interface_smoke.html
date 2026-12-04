@@ -21,6 +21,8 @@
   .opt:hover { border-color:var(--accent); }
   .opt.sel { border-color:var(--accent); background:var(--accent-bg); }
   .opt.none { border-style:dashed; color:var(--muted); }
+  #extToggle { display:inline-block; width:auto; margin-top:12px; font-size:14px; padding:8px 12px; }
+  #extBox label { display:block; margin:6px 0; cursor:pointer; }
   table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:8px; }
   th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; font-size:14px; }
   th { color:var(--muted); font-weight:600; }
@@ -91,6 +93,13 @@
     <textarea id="rationale" placeholder="Why does this label fit its definition, and why none of the suggestions?"></textarea>
   </div>
 
+  <button id="extToggle" class="opt none" type="button" aria-expanded="false">I used external sources (optional)</button>
+  <div id="extBox" hidden>
+    <h2>Which external sources did you use?</h2>
+    <label><input type="checkbox" id="extDocs"> I checked the documentation (for example the platform's help pages or privacy policy)</label>
+    <label><input type="checkbox" id="extTakeout"> I looked up the field in a real data takeout</label>
+  </div>
+
   <div class="nav">
     <button id="prev">← Previous</button>
     <button id="next" class="primary">Next →</button>
@@ -106,6 +115,7 @@
     <li>If none of the suggested labels fits, choose <b>None of the above</b>. A table with all labels and their definitions appears; pick one there.</li>
     <li>If the path does not give you enough information to decide, choose <b>I cannot decide</b> and explain why in the text box that appears.</li>
     <li>Only if you chose <b>None of the above</b>: write a rationale of one or two sentences explaining why the label fits its definition and why none of the suggestions did. Otherwise no rationale is needed.</li>
+    <li>Optional: if you used a source outside this page to decide, click <b>I used external sources</b> and tick what you did: you checked the documentation, or you looked up the field in a real data takeout (or both).</li>
   </ol>
   <p><b>One path, one label.</b> The categories are mutually exclusive: give every path exactly one label. If a path seems to fit two, use the decision rules below to choose.</p>
   <h2>Overarching categories</h2>
@@ -508,6 +518,12 @@ function render(keepTable) {
   const needRat = !noPreds && !!a.viaNone;           // rationale only after "None of the above"
   $("ratBox").hidden = !needRat;
   $("cannotBox").hidden = !a.cannot;
+  const ext = a.ext || null;
+  $("extBox").hidden = !ext;
+  $("extToggle").classList.toggle("sel", !!ext);
+  $("extToggle").setAttribute("aria-expanded", ext ? "true" : "false");
+  $("extDocs").checked = !!(ext && ext.docs);
+  $("extTakeout").checked = !!(ext && ext.takeout);
   $("cannotReason").value = a.cannotReason || "";
   $("rationale").value = a.rationale || "";
   $("prev").disabled = i === 0;
@@ -519,6 +535,12 @@ function saveRationale() { if ($("ratBox").hidden) return; const a = answers[ITE
 function saveCannot() { if ($("cannotBox").hidden) return; const a = answers[ITEMS[i].id] || (answers[ITEMS[i].id] = {}); a.cannotReason = $("cannotReason").value; }
 $("rationale").addEventListener("input", saveRationale);
 $("cannotReason").addEventListener("input", saveCannot);
+// External sources: optional per path. a.ext is undefined (not used) or {docs, takeout}.
+function saveExt() { const a = answers[ITEMS[i].id] || (answers[ITEMS[i].id] = {});
+  a.ext = $("extBox").hidden ? undefined : {docs: $("extDocs").checked, takeout: $("extTakeout").checked}; persist(); }
+$("extToggle").onclick = () => { $("extBox").hidden = !$("extBox").hidden; saveExt(); render(!$("fullTable").hidden); };
+$("extDocs").addEventListener("change", saveExt);
+$("extTakeout").addEventListener("change", saveExt);
 $("prev").onclick = () => { saveRationale(); saveCannot(); persist(); i--; $("fullTable").hidden = true; render(); };
 $("next").onclick = () => {
   saveRationale(); saveCannot(); persist();
@@ -527,14 +549,15 @@ $("next").onclick = () => {
     if (!(a.cannotReason || "").trim()) { alert("Please explain why you cannot decide."); return; }
   } else if (!a || a.label === undefined) { alert("Please choose a label first."); return; }
   if (!$("ratBox").hidden && !(a.rationale || "").trim()) { alert("Please write a short rationale (you chose None of the above)."); return; }
+  if (a.ext && !a.ext.docs && !a.ext.takeout) { alert("You said you used external sources: tick which ones, or click the button again to remove it."); return; }
   if (i < ITEMS.length - 1) { i++; $("fullTable").hidden = true; render(); window.scrollTo(0, 0); }
   else { alert("All paths done. Click 'Download results (CSV)' and email the file to nienke.visscher@bsc.es."); }
 };
 $("download").onclick = () => {
   const q = s => `"${String(s ?? "").replace(/"/g, '""')}"`;
-  const rows = [["annotator","date","id","platform","part","path","label_id","label","chosen_from_full_table","cannot_decide","llm_top5","rationale","cannot_decide_reason","codebook"].join(",")];
+  const rows = [["annotator","date","id","platform","part","path","label_id","label","chosen_from_full_table","cannot_decide","llm_top5","rationale","cannot_decide_reason","external_sources","external_documentation","external_takeout","codebook"].join(",")];
   ITEMS.forEach(it => { const a = answers[it.id] || {};
-    rows.push([$("name").value.trim(), new Date().toISOString().slice(0,10), it.id, it.platform, it.part, it.path, a.label ?? "", a.label ? cat[a.label][1] : "", a.viaNone ? 1 : 0, a.cannot ? 1 : 0, it.top5.join(";"), a.rationale ?? "", a.cannotReason ?? "", CODEBOOK].map(q).join(",")); });
+    rows.push([$("name").value.trim(), new Date().toISOString().slice(0,10), it.id, it.platform, it.part, it.path, a.label ?? "", a.label ? cat[a.label][1] : "", a.viaNone ? 1 : 0, a.cannot ? 1 : 0, it.top5.join(";"), a.rationale ?? "", a.cannotReason ?? "", a.ext ? 1 : 0, a.ext && a.ext.docs ? 1 : 0, a.ext && a.ext.takeout ? 1 : 0, CODEBOOK].map(q).join(",")); });
   const url = URL.createObjectURL(new Blob([rows.join("\n")], {type:"text/csv"}));
   const l = document.createElement("a"); l.href = url; const d = new Date(), pad = n => String(n).padStart(2, "0");
   const date = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;

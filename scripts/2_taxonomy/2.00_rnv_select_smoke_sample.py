@@ -25,6 +25,7 @@ import pandas as pd
 # PYTHONPATH is the repo root (set by the launcher)
 from src import config
 from src.inference.similarity import select_diverse
+from src.ingest.cleanPaths import require_no_metadata
 
 PLATFORMS = config.PLATFORMS
 ANNOTATION_ROOT = config.ANNOTATION_ROOT
@@ -51,6 +52,7 @@ def main():
 
     for platform in PLATFORMS:
         merged = read_paths(os.path.join(MERGED_ROOT, platform, "*.csv"))
+        require_no_metadata(platform, merged, "the merged structures")   # removed in ingest 0.01
         taken = set()
         for split in ("test", "validation"):
             taken |= set(read_paths(os.path.join(ANNOTATION_ROOT, "sample", split, platform, "*.csv")))

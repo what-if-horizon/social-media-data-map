@@ -34,7 +34,9 @@ On the current data, 1,061 of the 4,455 Instagram paths that are not in the cata
 user's data (X: `data/manifest.js` lists the archive, the account id, the generation date and the files). `0.01` drops
 their paths (`METADATA_FILES` and `is_metadata_path` in `src/ingest/cleanPaths.py`), so they never reach the merged
 structures, the catalogue or the samples. This only takes effect when the ingest is run again from `0.01`; the merged
-structures and the samples that exist now are not changed by it.
+structures and the samples that exist now are not changed by it. To catch data that is older than this step, `0.06` and the samplers (`2.00`,
+`2.03`, `2.08`) stop with an error when their input still has such paths (`require_no_metadata`); the removal itself
+only happens in `0.01`.
 
 ### 2. Matching (`1.02`, method `path_embed2026`, the default)
 

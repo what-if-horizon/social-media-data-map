@@ -11,6 +11,7 @@ import pandas as pd
 import pytest
 
 from src.inference.similarity import max_pairwise
+from src.ingest.cleanPaths import is_metadata_path
 
 K = int(os.environ.get("SMOKE_K", 5))
 SPLITS = ["smoke", "test", "validation", "examples"]
@@ -60,6 +61,13 @@ def test_paths_come_from_merged_structures(request, sample_root, platform, split
         merged |= set(pd.read_csv(f, dtype=str, usecols=["final_path"])["final_path"].dropna())
     assert merged, f"no merged structures for {platform} in {merged_dir}"
     assert paths <= merged, f"{len(paths - merged)} {split} paths are not in {merged_dir}: {sorted(paths - merged)[:3]}"
+
+
+@pytest.mark.parametrize("split", SPLITS)
+def test_no_metadata_paths(sample_root, platform, split):
+    """Paths in metadata files of the export (X: data/manifest.js) are not data and must not be sampled."""
+    meta = sorted(p for p in paths_in(sample_root, split, platform) if is_metadata_path(platform, p))
+    assert not meta, f"{len(meta)} {split} paths are in a metadata file: {meta[:3]}"
 
 
 @pytest.mark.parametrize("split", ["test", "validation"])

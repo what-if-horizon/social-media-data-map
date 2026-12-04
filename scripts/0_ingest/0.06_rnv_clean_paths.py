@@ -9,6 +9,9 @@ Nothing is overwritten and `final_path` is never changed, so the samples drawn f
   <DATA_DIR>/00_ingest/005_merged_structures/<platform>/*.csv     ->  006_cleaned_structures/<platform>/*.csv
   <DATA_DIR>/00_ingest/004_largest_donation/<platform>/*.csv      ->  006_cleaned_largest_donation/<platform>/*.csv
 
+Paths in metadata files of the export (X: data/manifest.js) are removed earlier, in 0.01; this step stops if its
+input still has them (then the input is older than 0.01, and the ingest has to be run again from 0.01).
+
 The path standardisation (1.02) reads the cleaned files. Per platform this prints how many paths changed, how many
 different paths now share one clean path, and how many paths that were not in the catalogue now are.
 """
@@ -20,7 +23,7 @@ import pandas as pd
 
 # PYTHONPATH is the repo root (set by the launcher)
 from src import config
-from src.ingest.cleanPaths import clean_path, drop_part_number, match_key, strip_wrappers
+from src.ingest.cleanPaths import clean_path, drop_part_number, match_key, require_no_metadata, strip_wrappers
 
 
 def clean_folder(src_root, dst_root, platform):
@@ -28,6 +31,7 @@ def clean_folder(src_root, dst_root, platform):
     parts = []
     for f in sorted(glob.glob(os.path.join(src_root, platform, "*.csv"))):
         df = pd.read_csv(f, dtype=str)
+        require_no_metadata(platform, df["final_path"].dropna(), f)
         df["clean_path"] = df["final_path"].map(lambda p: clean_path(p) if isinstance(p, str) else p)
         out = os.path.join(dst_root, platform, os.path.basename(f))
         os.makedirs(os.path.dirname(out), exist_ok=True)
