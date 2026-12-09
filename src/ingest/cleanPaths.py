@@ -1,4 +1,4 @@
-"""Cleaning of DDP paths, for the ingest pipeline (scripts/0_ingest/0.06_rnv_clean_paths.py).
+"""Cleaning of DDP paths, for the ingest pipeline (scripts/0_ingest/0.04_rnv_clean_paths.py).
 
 Donations of the same platform produce paths that differ in ways that have nothing to do with the data:
 

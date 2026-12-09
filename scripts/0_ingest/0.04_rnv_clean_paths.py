@@ -4,7 +4,8 @@ Clean the paths of the merged structures and of the catalogue (the largest donat
 Donations of one platform differ in wrapper folders (ig/, meta-2025-…/instagram-…/, takeout-…/) and in part
 numbers of split files (posts_1.json, posts_2.json). This step removes exactly those two things (see
 src/ingest/cleanPaths.py) and stores the result as a new column `clean_path` next to the original `final_path`.
-Nothing is overwritten and `final_path` is never changed, so the samples drawn from the merged structures stay valid.
+Nothing is overwritten and `final_path` is never changed. This step comes BEFORE the sampling: the samplers (2.00, 2.03,
+2.08) draw from the `clean_path` column of the cleaned structures (src/ingest/cleanedPaths.py).
 
   <DATA_DIR>/00_ingest/005_merged_structures/<platform>/*.csv     ->  006_cleaned_structures/<platform>/*.csv
   <DATA_DIR>/00_ingest/004_largest_donation/<platform>/*.csv      ->  006_cleaned_largest_donation/<platform>/*.csv
@@ -37,6 +38,12 @@ def clean_folder(src_root, dst_root, platform):
         os.makedirs(os.path.dirname(out), exist_ok=True)
         df.to_csv(out, index=False)
         parts.append(df)
+    # files of an earlier run that have no source any more (fewer chunks now) would be read as data: remove them
+    written = {os.path.basename(f) for f in glob.glob(os.path.join(src_root, platform, "*.csv"))}
+    for stale in glob.glob(os.path.join(dst_root, platform, "*.csv")):
+        if os.path.basename(stale) not in written:
+            os.remove(stale)
+            print(f"removed {stale} (no source file)", flush=True)
     return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=["final_path", "clean_path"])
 
 

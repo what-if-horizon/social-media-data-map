@@ -17,8 +17,8 @@ def pytest_addoption(parser):
                      help="Folder with the <platform>/*.csv that was labelled (checks that every path got an output)")
     parser.addoption("--sample-root", default=os.environ.get("SAMPLE_ROOT"),
                      help="<ANNOTATION_ROOT>/sample, holding smoke/, test/ and validation/")
-    parser.addoption("--merged-dir", default=os.environ.get("MERGED_DIR"),
-                     help="Merged structures (<ROOT_DIR>/ddd_processed/00_ingest/005_merged_structures) the samples must come from")
+    parser.addoption("--cleaned-dir", default=os.environ.get("CLEANED_DIR"),
+                     help="Cleaned structures (<ROOT_DIR>/ddd_processed/00_ingest/006_cleaned_structures, ingest 0.04) the samples must come from")
     parser.addoption("--ref-dir", default=os.environ.get("REF_DIR"),
                      help="Catalogue of paths (largest donation): <platform>/*.csv with a final_path column")
     parser.addoption("--results-json", default=None, help="Write the outcome of every test to this file")
