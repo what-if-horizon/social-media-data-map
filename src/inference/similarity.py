@@ -55,3 +55,20 @@ def select_diverse(emb, k: int, max_sim: float, seed: int = 42):
             "raise the pool size or the threshold"
         )
     return chosen, chosen_sim
+
+
+def select_below(emb, k: int, max_sim: float, seed: int = 42):
+    """Up to k rows, in random order, each with cosine similarity below max_sim to all rows chosen before it.
+
+    A fallback for select_diverse when the pool has no k rows that are all mutually dissimilar:
+    returns as many as it finds (maybe fewer than k). Returns (indices, similarity matrix of the chosen rows).
+    """
+    emb = np.asarray(emb, dtype=float)
+    sim = cosine_matrix(emb)
+    chosen = []
+    for i in np.random.default_rng(seed).permutation(emb.shape[0]):
+        if len(chosen) == k:
+            break
+        if not chosen or sim[i, chosen].max() < max_sim:
+            chosen.append(int(i))
+    return chosen, sim[np.ix_(chosen, chosen)]

@@ -5,8 +5,8 @@ Example paths per platform and category, for the annotation instructions.
   make taxonomy-run SPLIT=pool                                          # 2. the model labels them (GPU, one job)
   python scripts/2_taxonomy/2.08_rnv_annotation_examples.py examples    # 3. pick EXAMPLES_K random paths per label
 
-pool:     EXAMPLES_POOL_N (500) random paths per platform from the merged structures
-          (<ROOT_DIR>/<DATA_DIR>/00_ingest/005_merged_structures), without any path in the smoke, test or validation
+pool:     EXAMPLES_POOL_N (500) random paths per platform from the clean paths of the merged structures
+          (<ROOT_DIR>/<DATA_DIR>/00_ingest/006_cleaned_structures: run `make clean_paths` first), without any path in the smoke, test or validation
           sample. Writes <ANNOTATION_ROOT>/sample/pool/<platform>/<platform>_pool.csv.
 examples: for every platform and every taxonomy label, EXAMPLES_K (3) random paths among those the model gave that
           label as its top-1 prediction (any confidence). Writes
@@ -30,7 +30,7 @@ import pandas as pd
 from src import config
 from src.inference import prompts as p
 from src.inference.taxonomy import label_list
-from src.ingest.cleanPaths import require_no_metadata
+from src.ingest.cleanedPaths import read_clean_paths
 
 
 def read_paths(pattern):
@@ -43,7 +43,7 @@ def read_paths(pattern):
 def taken_paths(platform):
     """Paths that must not be used as examples: smoke, test and validation sample."""
     taken = set()
-    for split in ("smoke", "test", "validation"):
+    for split in ("smoke", "testval", "test", "validation"):
         taken |= read_paths(os.path.join(config.sample_dir(split), platform, "*.csv"))
     return taken
 
@@ -51,8 +51,7 @@ def taken_paths(platform):
 def make_pool():
     config.require("ROOT_DIR", "DATA_DIR")
     for platform in config.PLATFORMS:
-        merged = read_paths(os.path.join(config.MERGED_STRUCTURES_DIR, platform, "*.csv"))
-        require_no_metadata(platform, merged, "the merged structures")   # removed in ingest 0.01
+        merged = set(read_clean_paths(platform))   # clean paths of the merged structures (make clean_paths first)
         candidates = sorted(merged - taken_paths(platform))
         n = min(config.EXAMPLES_POOL_N, len(candidates))
         pool = pd.Series(candidates).sample(n=n, random_state=config.SEED).tolist()

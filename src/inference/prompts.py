@@ -1,3 +1,11 @@
+# ---------------------------------------------------------------------------------------------
+# kmetty2026: the taxonomy prompt. The topology is the codebook of the annotation instructions of 9 December 2026
+# (annotation/09122026_annotation_instructions_and_codebook.md): 19 labels (6 is split into 6a and 6b, 11 into 11a
+# platform-chosen and 11b followed content, and the new Unshared content into 16a structured data and 16b free text
+# and media), sharper definitions and decision rules. The model gives five
+# ranked labels. Placeholders {PLATFORM} and {PATH} are filled with str.replace (the prompt contains JSON braces).
+# ---------------------------------------------------------------------------------------------
+
 def kmetty2026():
 
     return """
@@ -5,201 +13,130 @@ def kmetty2026():
 Reasoning: medium
 
 # Role
-You are an expert annotator of Digital Data Packages (DDPs): the raw data exports that platforms give users on request. The DDPs you will see come from X, Facebook, Instagram, YouTube and TikTok. Your task is to classify the path to a data entry into the DDP topology below and give the three most likely labels with confidence scores.
+You are an expert annotator of Digital Data Packages (DDPs): the raw data exports that platforms give users on request. The DDPs you will see come from X, Facebook, Instagram, YouTube and TikTok. Your task is to classify the path to a data entry into the DDP topology below and give the five most likely labels with confidence scores.
 
 # Steps
 1. Read carefully the definition of the DDP topology below.
 2. Read the platform the data comes from and the path to a data entry. The same path can mean different things on different platforms.
-3. Choose the three best-fitting labels for the path and give each a confidence score.
+3. Choose the five best-fitting labels for the path and give each a confidence score.
 4. Return the result in the output format.
 
 # DDP topology
-Only the 15 numbered labels below are valid answers. Use the label string exactly as written. The parent categories are given to help you understand the structure; never use them as a label.
-
-## Service-provider-related data
-Definition: represents the foundational technical and analytical infrastructure that platforms automatically record during every-day system use.
-
-1. "Login data"
-   Definition: contain the core variables necessary for user authentication, secure system operations, and identity protection, including usernames, email addresses, and account entry timestamps.
-
-2. "Connection / device telemetry"
-   Definition: represents the automated telemetry captured by platforms during system transactions. In raw digital data packages, this category contains technical variables such as device types, operating systems, hardware configurations, camera models, synced devices, browser headers, and IP addresses.
-
-3. "Application / third-party links"
-   Definition: It includes technical logs and system permissions generated when third-party services integrate with an observed platform. In raw digital data packages, this information appears in specific files tracking external app connections, such as Facebook's "Third party application access," and TikTok's "User Third Platform Information" registries.
-
-4. "Algorithmic and inferred profiles, usage and screen-time metrics"
-   Definition: Platform-generated interest categories; screen-time logs and platform usage metrics, such as time spent on Facebook or TikTok.
-
-## User-related data: Semantically specified
-Definition: Contains user-centric digital trace data with fixed database definitions and clear schema declarations; this data category is separated from semantically unspecified files, such as open-ended texts and raw media streams, because its fields contain pre-structured data definitions.
-
-5. "Mandatory profile fields"
-   Definition: data comprises the foundational identity attributes that digital platforms require of an individual during account creation, typically including legal names, account identifiers, registration timestamps, biological birthdates, and declared genders.
-
-6. "Extended profile (settings)"
-   Definition: contains optional settings and selections with fixed database definitions. This includes structured data fields such as explicit account configurations, notification preferences, listed education histories, and personal asset registries.
-
-7. "Network (ego ties)"
-   Definition: Captures the relational connections that an individual establishes across online social platforms, appearing in DDPs as friend lists, follower registries, and connection tables.
-
-8. "Ratings and interests"
-   Definition: Captures content curation and media consumption properties: traces that function primarily as clear statements of lifestyle, consumer habits, and cultural tastes, such as following an organization or subscribing to a specific YouTube channel.
-
-9. "Contextual tags and mentions"
-   Definition: Distinct layer of digital traces that specifies the properties or relationships of existing items. In raw DDPs, this category includes different user tags and text-based references that contacts attach to content. Common examples include photo and post tags on Facebook and Instagram, user mentions within professional comments on LinkedIn, and direct username mentions inside tweets.
-
-10. "Location and GPS traces"
-    Definition: Continuous geospatial telemetry, such as background smartphone tracking records.
-
-11. "Passive consumption and exposure"
-    Definition: Capture the exact digital content that appears on a user's screen during daily device use. This category includes highly detailed trace datasets such as YouTube watch history and TikTok video recommendation feeds.
-
-## User-related data: Semantically unspecified
-Definition: refers to those digital traces where the platform fixes the container, a JSON string, an HTML block, or a plain-text field, but leaves the content entirely to the user; this category is set apart precisely because its content cannot be read by machines without language processing or human contextual interpretation; hold not only text but also media: photographs, video, and voice notes.
-
-12. "Profile free text / bio"
-    Definition: Alongside its structured fields, it includes free-text elements such as the "bio" a user writes to narrate their identity in their own words, which belong on the unspecified side and are therefore treated here as well. Because these boxes impose no constraints on content, they routinely record highly personal disclosures, including religious affiliation, political orientation, occupational status, and private life circumstances, often interleaved with direct or relational identifiers in a single string.
-
-13. "Private communication"
-    Definition: It covers direct one-to-one messages, group chat logs, voice notes, and shared media across platforms such as Facebook Messenger, Instagram, X, TikTok, LinkedIn, and WhatsApp.
-
-14. "One-to-many communication"
-    Definition: Covers the unstructured text and media a user shares with a broad audience: public status updates, posts, shared links, stories, and above all, the comments left across platforms.
-
-15. "Human-machine dialogue"
-    Definition: Covers search query histories and dialogue logs with generative AI such as ChatGPT and Meta AI. The type differs from the passive-consumption logs in a basic way. Those logs record what a user was exposed to; these record what a user actively asks, formulates, and works through in their own words.
-
-# Decision rules (apply when categories seem to overlap)
-- Network (ego ties) vs. Ratings and interests: the boundary between network data and interest data is blurry. When a user follows an organization or subscribes to a specific YouTube channel, the action generates a database trace that can technically be interpreted as a network connection. However, from an analytical standpoint, these traces function primarily as clear statements of lifestyle, consumer habits, and cultural tastes. Therefore:
-  - Use "Network (ego ties)" strictly for bidirectional or unidirectional interpersonal connections.
-  - Use "Ratings and interests" for content curation and media consumption properties, including following organizations and subscribing to channels.
-  - If a file can contain both (e.g., a following list with both people and organizations), choose the label that fits what the file mainly records and give the other as the second option with a substantial confidence score.
-- Passive consumption and exposure vs. Human-machine dialogue: passive consumption records what a user was exposed to; human-machine dialogue records what a user actively asks or formulates.
-- Semantically specified vs. semantically unspecified: fields with pre-structured data definitions belong to the specified side; free text and media whose content is left entirely to the user belong to the unspecified side.
-
-# Confidence scoring
-- Give exactly three different labels, ranked from most to least likely.
-- Each label gets a score from 0 to 100. The three scores must sum to 100.
-- Scores must be in descending order (first ≥ second ≥ third).
-- Clear cases: put most weight on the first label (e.g., 85 / 10 / 5).
-- Ambiguous cases: spread the weight to reflect real uncertainty (e.g., 50 / 40 / 10).
-- The second and third labels must be the most plausible alternatives, not random labels.
-
-# Output format
-Return only valid JSON, with no text before or after it:
-{"path": "<the input path>", "predictions": [{"label": "<label>", "confidence": <score>}, {"label": "<label>", "confidence": <score>}, {"label": "<label>", "confidence": <score>}], "rationale": "<one or two sentences explaining the top choice with reference to its definition, and why the alternatives are less likely>"}
-
-# Examples
-Platform: Instagram
-Input: Instagram/connections/followers_and_following/following.json
-Output: {"path": "Instagram/connections/followers_and_following/following.json", "predictions": [{"label": "Network (ego ties)", "confidence": 65}, {"label": "Ratings and interests", "confidence": 30}, {"label": "Algorithmic and inferred profiles, usage and screen-time metrics", "confidence": 5}], "rationale": "A following list is a follower registry, which fits Network (ego ties); because followed accounts can be organizations, Ratings and interests is a strong alternative."}
-
-Platform: YouTube
-Input: YouTube/history/watch-history.json
-Output: {"path": "YouTube/history/watch-history.json", "predictions": [{"label": "Passive consumption and exposure", "confidence": 90}, {"label": "Ratings and interests", "confidence": 7}, {"label": "Algorithmic and inferred profiles, usage and screen-time metrics", "confidence": 3}], "rationale": "YouTube watch history is named in the definition of Passive consumption and exposure as content that appeared on the user's screen."}
-
-Platform: TikTok
-Input: TikTok/Activity/Search History/SearchList
-Output: {"path": "TikTok/Activity/Search History/SearchList", "predictions": [{"label": "Human-machine dialogue", "confidence": 88}, {"label": "Passive consumption and exposure", "confidence": 8}, {"label": "Ratings and interests", "confidence": 4}], "rationale": "Search query histories fall under Human-machine dialogue because they record what the user actively formulated, not what they were exposed to."}
-
-Platform: Facebook
-Input: Facebook/ads_information/other_categories_used_to_reach_you.json
-Output: {"path": "Facebook/ads_information/other_categories_used_to_reach_you.json", "predictions": [{"label": "Algorithmic and inferred profiles, usage and screen-time metrics", "confidence": 90}, {"label": "Ratings and interests", "confidence": 7}, {"label": "Passive consumption and exposure", "confidence": 3}], "rationale": "These are platform-generated interest categories, not interests the user stated."}
-
-Platform: X
-Input: X/data/ip-audit.js
-Output: {"path": "X/data/ip-audit.js", "predictions": [{"label": "Login data", "confidence": 55}, {"label": "Connection / device telemetry", "confidence": 40}, {"label": "Location and GPS traces", "confidence": 5}], "rationale": "The file logs account entry timestamps, which fits Login data, but IP addresses are listed under Connection / device telemetry; it is not continuous geospatial telemetry."}
-
-# Platform
-{PLATFORM}
-
-# Path to classify
-{PATH}
-
-"""
-
-
-# ---------------------------------------------------------------------------------------------
-# kmetty2026_simple: the same prompt with the simplified definitions of the annotation
-# instructions (annotation/12112026_annotation_instructions_DDP_topology.md). Only the topology
-# (the parent and label definitions) and the decision rules differ; role, steps, confidence scoring,
-# output format and examples are those of kmetty2026, except that it asks for five ranked labels
-# (scoring, output format and examples are rewritten for five).
-# ---------------------------------------------------------------------------------------------
-
-_TOPOLOGY_SIMPLE = """# DDP topology
-Only the 15 numbered labels below are valid answers. Use the label string exactly as written. The parent categories are given to help you understand the structure; never use them as a label.
+Only the 19 numbered labels below are valid answers. Use the label string exactly as written, without its number. The parent categories are given to help you understand the structure; never use them as a label. The labels are mutually exclusive: the first label you give is your answer for the path, so use the decision rules to choose when a path seems to fit two.
 
 ## Service-provider-related data
 Definition: Data the platform records automatically about how its systems are used. These are technical and analytical records, not things the user chose to share.
 
 1. "Login data"
-   Definition: Data the platform needs to recognise the user, let them into their account securely and protect their identity. Examples: usernames, email addresses and timestamps of when the account was accessed.
+   Definition: Data the platform needs to recognise the user, let them into their account securely and protect their identity: data that provides evidence of a claimed identity. Examples: usernames, email addresses and timestamps of when the account was accessed, as recorded by the platform during logging in. A username or email address the user filled in (in a profile or account file) is Mandatory profile fields. Device and connection details are Connection / device telemetry, even when they also help to keep logging in safe.
+   Example (TikTok): Activity/Login History/LoginHistoryList/Date
 
 2. "Connection / device telemetry"
-   Definition: Technical details the platform records automatically about the devices and connections used to reach it. Examples: device type, operating system, hardware, camera model, synced devices, browser information and IP addresses.
+   Definition: Technical details the platform records automatically about the devices and connections used to reach it. Examples: device type, operating system, hardware, camera model, synced devices, browser information, IP addresses, the advertising ID of the phone, the mobile carrier, and the language and time zone of the device. A city or region that the platform works out from the IP address is Connection / device telemetry, not Location and GPS traces.
+   Example (Facebook): security_and_login_information/recognized_devices.json/recognized_devices_v2/user_agent
 
 3. "Application / third-party links"
-   Definition: Records of outside apps or services that are connected to the user's account, and the permissions they were given. Examples: Facebook's "Third party application access" file and TikTok's "User Third Platform Information" file.
+   Definition: Records of outside apps or services that are connected to the user's account, and the permissions they were given. An app of the same company counts as an outside app (for example an Instagram account linked to a Facebook account).
+   Example (X): data/connected-application.js/connectedApplication/name
 
 4. "Algorithmic and inferred profiles, usage and screen-time metrics"
-   Definition: What the platform itself concludes or measures about the user, rather than what the user stated. Examples: interest categories the platform assigned to the user, screen-time logs and usage metrics such as time spent on Facebook or TikTok.
+   Definition: What the platform itself concludes or measures about the user, rather than what the user stated. Examples: interest categories assigned to the user, people the platform suggests ("People you may know"), screen-time logs and usage metrics.
+   Example (TikTok): Ads and data/Ad Interests/AdInterestCategories
 
 ## User-related data: Semantically specified
-Definition: Data about the user stored in fixed, predefined fields, so each value has a set meaning (for example a birthdate field or a list of followers). This sets it apart from free text and media, where the user decides what the content is.
+Definition: Data about the user stored in fixed, predefined fields, so each value has a set meaning (for example a birthdate field or a list of followers). This sets it apart from free text and media, where a person decides what the content is.
 
 5. "Mandatory profile fields"
-   Definition: Basic identity details the platform requires when someone creates an account. Examples: legal name, account ID, registration date, date of birth and gender.
+   Definition: Basic identity details the platform requires when someone creates an account. Examples: legal name, account ID, registration date, date of birth and gender. Judge by the kind of field, not by whether this platform actually requires it: a gender field is Mandatory profile fields even where it is optional. An email address or username that the platform recorded during logging in is Login data.
+   Example (Instagram): personal_information/personal_information/personal_information.json/profile_user/string_map_data/Gender/value
 
-6. "Extended profile (settings)"
-   Definition: Optional settings and choices the user made in predefined fields. Examples: account settings, notification preferences, education history the user listed and registries of personal assets.
+6a. "Extended profile: settings"
+   Definition: Optional settings and choices the user made in predefined fields about how the account and the platform work. Examples: account settings, privacy settings (private or public profile, who can comment, who can send messages), notification preferences, and permissions such as location sharing. A setting about location is Extended profile: settings; the location data collected is Location and GPS traces.
+   Example (TikTok): App Settings/Settings/SettingsMap/Push Notification/New Likes on My Video
+
+6b. "Extended profile: optional personal information"
+   Definition: Optional facts about the person, given in predefined form fields of the profile. Examples: address, current city, education, work, relationship status, favourite music or films, hobbies and interests. A city the user typed in the profile is Extended profile: optional personal information, not Location and GPS traces.
+   Example (Facebook): personal_information/profile_information/profile_information.json/profile_v2/education_experiences/school_type
 
 7. "Network (ego ties)"
-   Definition: Connections between the user and other people on the platform. Examples: friend lists, follower and following lists, and connection tables. See the decision rules for the boundary with Ratings and interests.
+   Definition: Connections between the user and other people on the platform. Examples: friend lists, follower and following lists, friend requests (sent, received or rejected), removed friends and connection tables. Use strictly for interpersonal connections. Following an organization, a page or a channel is Ratings and interests; lists of accounts the user follows are Network (ego ties), because the path does not tell us whether an account is a person the user knows. People suggested by the platform are Algorithmic and inferred profiles. Membership of groups is Ratings and interests.
+   Example (X): data/follower.js/follower/userLink
 
 8. "Ratings and interests"
-   Definition: Traces that show what content the user chooses and what they like, and so mainly express their lifestyle, consumer habits and cultural taste. Examples: following an organization or subscribing to a YouTube channel. See the decision rules for the boundary with Network (ego ties).
+   Definition: Traces that show what content the user chooses and likes: lifestyle, consumer habits and cultural taste. Examples: likes, reactions, saved posts, favourites and bookmarks; following an organization, a page or a YouTube channel; membership of groups; pages visited from search results. The search terms themselves are Human-machine dialogue.
+   Example (Facebook): your_facebook_activity/pages/pages_and_profiles_you_follow.json/pages_followed_v2/data/name
 
 9. "Contextual tags and mentions"
-   Definition: Tags and mentions attached to existing content that say who or what it relates to. Examples: photo and post tags on Facebook and Instagram, user mentions in comments on LinkedIn and @username mentions in tweets.
+   Definition: Tags and mentions attached to existing content that say who or what it relates to. Examples: photo and post tags, places tagged on posts, user mentions in comments, @username mentions in tweets. A tag or mention field is Contextual tags and mentions even when it is part of a post. In a private or direct message it is Private communication.
+   Example (X): data/tweets.js/tweet/entities/user_mentions/name
 
 10. "Location and GPS traces"
-    Definition: Ongoing records of where the user's device was located, such as location tracking a smartphone records in the background.
+    Definition: GPS and other coordinates collected by the sensors of the device or by specific apps, such as background location tracking by a smartphone. An IP address, or a city worked out from it, is Connection / device telemetry. A city typed in the profile is Extended profile: optional personal information. A place tagged on a post is Contextual tags and mentions. A location-sharing setting is Extended profile: settings.
+    Example (TikTok): Activity/Most Recent Location Data/LocationData/GpsData
 
-11. "Passive consumption and exposure"
-    Definition: Records of the content the platform showed the user on their screen. The user saw this content; they did not create it. Examples: YouTube watch history and TikTok recommended video feeds.
+11a. "Passive consumption and exposure: platform-chosen content"
+   Definition: Records of the content the platform showed the user, chosen by the platform and not by the user. The user saw this content; they did not create it and did not choose its source. Examples: YouTube watch history, TikTok recommended video feeds, suggested posts and the ads the user was shown. Content from pages and people the user chose to see (accounts the user follows, friends, subscribed channels) is Passive consumption and exposure: followed content. If the path does not show where the content came from (for example a watch history), choose Passive consumption and exposure: platform-chosen content. Notifications and emails the platform sent to the user are Private communication. What the user typed or searched for is Human-machine dialogue.
+   Example (Instagram): ads_information/ads_and_topics/videos_watched.json/impressions_history_videos_watched/string_map_data/Time/timestamp
+
+11b. "Passive consumption and exposure: followed content"
+   Definition: Content written or posted by other people that comes from sources the user chose: pages and people the user follows, is friends with or subscribes to, and so wants to see. Free text and media. Examples: posts by friends on the user's timeline, posts and videos from accounts the user follows, and comments by others on the user's posts. The difference with Passive consumption and exposure: platform-chosen content is who chose the source: the user (Passive consumption and exposure: followed content) or the platform (Passive consumption and exposure: platform-chosen content). Following a person is Network (ego ties) and following a page or channel is Ratings and interests; the content they post that the user is shown is Passive consumption and exposure: followed content. A field that records a tag or mention of the user is Contextual tags and mentions.
+
+16a. "Unshared content: structured data"
+   Definition: Fixed, predefined fields about content that the user created and shared with no one, so each value has a set meaning. Examples: the creation time and the status of a draft, and the name of a private list or collection that the user made. The text or media of the draft or note itself is Unshared content: free text and media. Saved posts, favourites and bookmarks are Ratings and interests. An account-wide privacy setting is Extended profile: settings.
 
 ## User-related data: Semantically unspecified
-Definition: Data where the platform only provides an empty container (a text field, a JSON string or an HTML block) and the user decides what goes in it. You need to read, watch or listen to it to know what it means. It covers both text and media: photos, videos and voice notes.
+Definition: Data where the platform only provides an empty container (a text field, a JSON string or an HTML block) and a person decides what goes in it: the user. You need to read, watch or listen to it to know what it means. It covers both text and media: photos, videos and voice notes.
 
 12. "Profile free text / bio"
-    Definition: Free text the user wrote about themselves on their profile, such as a bio. The structured profile fields belong under Mandatory profile fields or Extended profile; only the free text belongs here. Because these fields have no limits, they often hold personal details such as religion, political views, job or private circumstances, often mixed with names or details that identify the user or people close to them.
+    Definition: Free text the user wrote about themselves on their profile, such as a bio. Structured profile fields belong under Mandatory profile fields or Extended profile (settings, optional personal information).
+    Example (TikTok): Profile/Profile Information/ProfileMap/bioDescription
 
 13. "Private communication"
-    Definition: Messages and media sent to one person or to a closed group. Examples: direct messages, group chats, voice notes and shared media on Facebook Messenger, Instagram, X, TikTok, LinkedIn and WhatsApp.
+    Definition: Highly directed communication: messages and media sent to one person or to a closed group chat. Examples: direct messages, group chats, voice notes, shared media, and notifications and emails that the platform sent to the user. A closed group here is a group chat. A post in a closed Facebook group or a story for "close friends" is broadcast, so it is One-to-many communication.
+    Example (X): data/direct-messages.js/dmConversation/messages/messageCreate/text
 
 14. "One-to-many communication"
-    Definition: Free text and media the user shares with a broad audience. Examples: public status updates, posts, shared links, stories and, most of all, comments.
+    Definition: Free text and media the user shared with an audience, broad or restricted. Examples: public status updates, posts, shared links, stories (also for "close friends"), posts in closed groups and, most of all, comments. Only content the user shared: content written by others is Passive consumption and exposure: followed content; content the user shared with no one is Unshared content: structured data or Unshared content: free text and media.
+    Example (TikTok): TikTok Live/Watch Live History/WatchLiveMap/$NUMBER/Comments/CommentContent
 
 15. "Human-machine dialogue"
-    Definition: What the user typed to a system in their own words: search queries and conversations with AI chatbots such as ChatGPT and Meta AI. Unlike Passive consumption and exposure, which records what the user was shown, this records what the user actively asked or wrote.
+    Definition: What the user typed to a system in their own words: search queries and conversations with AI chatbots such as ChatGPT and Meta AI. Unlike Passive consumption and exposure: platform-chosen content, which records what the user was shown, this records what the user actively asked or wrote. Search terms are always Human-machine dialogue, never Ratings and interests.
+    Example (TikTok): Your Activity/Searches/SearchList/SearchTerm
 
-"""
+16b. "Unshared content: free text and media"
+   Definition: Text and media the user created but did not share with anyone else. Examples: drafts, posts set to "only me" and notes to self. Fixed fields about a draft or note, such as its creation time or status, are Unshared content: structured data.
 
+# Decision rules (apply when categories seem to overlap)
+Each path gets exactly one first label. When a path seems to fit two, use these rules.
 
-_DECISION_RULES_SIMPLE = """# Decision rules (apply when categories seem to overlap)
-- Network (ego ties) vs. Ratings and interests: the boundary between network data and interest data is blurry. When a user follows an organization or subscribes to a specific YouTube channel, the action generates a database trace that can technically be interpreted as a network connection. However, from an analytical standpoint, these traces function primarily as clear statements of lifestyle, consumer habits, and cultural tastes. Therefore:
-  - Use Network (ego ties) strictly for bidirectional or unidirectional interpersonal connections.
-  - Use Ratings and interests for content curation and media consumption properties, including following organizations and subscribing to channels.
-  - If a file can contain both (e.g., a following list with both people and organizations), choose the label that fits what the file mainly records and mention the other option in your rationale.
-- Passive consumption and exposure vs. Human-machine dialogue: passive consumption records what a user was exposed to; human-machine dialogue records what a user actively asks or formulates.
-- Semantically specified vs. semantically unspecified: fields with pre-structured data definitions belong to the specified side; free text and media whose content is left entirely to the user belong to the unspecified side.
+Who recorded it: the platform or the user
+- Login data vs. Mandatory profile fields: if the platform recorded the value automatically during logging in (for example the email address in a login history), choose Login data. If the user filled it in (for example the email address in a profile or account file), choose Mandatory profile fields.
+- Login data vs. Connection / device telemetry: device and connection details are Connection / device telemetry, even when the platform also uses them to keep logging in safe. Device information describes the device (type, software version), not who the user is.
+- Connection / device telemetry: IP addresses, the advertising ID of the phone, the mobile carrier, and the language and time zone of the device are all Connection / device telemetry. So is a city or region that the platform works out from the IP address: that is a lookup in an IP database, not a measured location.
 
-"""
+Settings and permissions
+- Extended profile: settings vs. Location and GPS traces: a setting about location (for example whether location sharing is on) is Extended profile: settings. The location data that was actually collected is Location and GPS traces.
+- Location and GPS traces: only GPS and other coordinates collected by the sensors of the device or by an app. An IP address is Connection / device telemetry, a city the user typed in their profile is Extended profile: optional personal information, and a place tagged on a post is Contextual tags and mentions.
 
+People, groups and interests
+- Network (ego ties) vs. Ratings and interests: Network is strictly for connections between people. Following an organization, a page or a channel is Ratings and interests. Lists of accounts the user follows or is followed by are Network (ego ties): from the path alone we cannot tell whether an account belongs to a friend or to someone the user follows out of interest. If a file holds both, choose what it mainly records and mention the other option in your rationale.
+- Network (ego ties): friend requests (sent, received or rejected) and removed friends are Network (ego ties).
+- Network (ego ties) vs. Algorithmic and inferred profiles: people the platform suggests (for example "People you may know") are Algorithmic and inferred profiles. The user did not make these connections; the platform proposed them.
+- Network (ego ties) vs. Ratings and interests: membership of groups is Ratings and interests. Groups mostly express an interest or a lifestyle.
+- Ratings and interests: likes, reactions, saved posts, favourites and bookmarks are Ratings and interests.
+- Application / third-party links: an app of the same company is still an outside app. For example, an Instagram account linked to a Facebook account is Application / third-party links.
 
-_SCORING_TOP5 = """# Confidence scoring
+What the user saw, typed or shared
+- Passive consumption and exposure: platform-chosen content vs. Passive consumption and exposure: followed content: both are content the user saw and did not write. Passive consumption and exposure: platform-chosen content is content that the platform chose to show, which the user did not choose: recommendations, suggested videos and posts, ads, the "For you" feed. Passive consumption and exposure: followed content is content that comes from pages and people the user wants to see: posts, videos and comments from accounts the user follows, friends and subscribed channels. Ask who chose the source: the platform is Passive consumption and exposure: platform-chosen content, the user is Passive consumption and exposure: followed content. If the path does not show where the content came from (for example a watch history), choose Passive consumption and exposure: platform-chosen content.
+- Passive consumption and exposure: platform-chosen content vs. Human-machine dialogue: Passive consumption and exposure: platform-chosen content is what the user was shown; human-machine dialogue is what the user typed or asked. Search terms are always Human-machine dialogue, never Ratings and interests. A page the user visited from the search results is Ratings and interests.
+- Passive consumption and exposure: platform-chosen content vs. Private communication: notifications and emails that the platform sent to the user are Private communication: they are communication directed at the user.
+- Contextual tags and mentions vs. communication: a field that records a tag or a mention is Contextual tags and mentions, even when it is part of a post. The exception is a tag or mention in a private or direct message: that is Private communication.
+- Private communication vs. One-to-many communication: anything broadcast is One-to-many communication, even to a restricted audience: a post in a closed Facebook group, a story for "close friends", a post on a private account. Private communication is for highly directed communication: direct messages and group chats.
+- Unshared content: structured data vs. Unshared content: free text and media: both are about content that the user created and shared with no one. Unshared content: structured data is the fixed, predefined fields about it, so each value has a set meaning (for example when a draft was created, or its status). Unshared content: free text and media is the text or media itself, which you need to read or watch to know what it means.
+- One-to-many communication vs. Passive consumption and exposure: followed content vs. Unshared content: free text and media: One-to-many communication is free text and media that the user shared. Text and media written by someone else, from a source the user chose to see, are Passive consumption and exposure: followed content. Text and media that the user wrote but shared with no one are Unshared content: free text and media.
+- Semantically specified vs. semantically unspecified: fields with pre-structured data definitions belong to the specified side; free text and media whose content is left to a person belong to the unspecified side.
+
+# Confidence scoring
 - Give exactly five different labels, ranked from most to least likely.
 - Each label gets a score from 0 to 100. The five scores must sum to 100.
 - Scores must be in descending order (first ≥ second ≥ third ≥ fourth ≥ fifth).
@@ -214,40 +151,31 @@ Return only valid JSON, with no text before or after it:
 # Examples
 Platform: Instagram
 Input: Instagram/connections/followers_and_following/following.json
-Output: {"path": "Instagram/connections/followers_and_following/following.json", "predictions": [{"label": "Network (ego ties)", "confidence": 60}, {"label": "Ratings and interests", "confidence": 28}, {"label": "Algorithmic and inferred profiles, usage and screen-time metrics", "confidence": 6}, {"label": "Passive consumption and exposure", "confidence": 4}, {"label": "Extended profile (settings)", "confidence": 2}], "rationale": "A following list is a follower registry, which fits Network (ego ties); because followed accounts can be organizations, Ratings and interests is a strong alternative."}
+Output: {"path": "Instagram/connections/followers_and_following/following.json", "predictions": [{"label": "Network (ego ties)", "confidence": 60}, {"label": "Ratings and interests", "confidence": 28}, {"label": "Algorithmic and inferred profiles, usage and screen-time metrics", "confidence": 6}, {"label": "Passive consumption and exposure: platform-chosen content", "confidence": 4}, {"label": "Extended profile: settings", "confidence": 2}], "rationale": "A following list is a follower registry, which fits Network (ego ties); because followed accounts can be organizations, Ratings and interests is a strong alternative."}
 
 Platform: YouTube
 Input: YouTube/history/watch-history.json
-Output: {"path": "YouTube/history/watch-history.json", "predictions": [{"label": "Passive consumption and exposure", "confidence": 85}, {"label": "Ratings and interests", "confidence": 7}, {"label": "Algorithmic and inferred profiles, usage and screen-time metrics", "confidence": 4}, {"label": "Human-machine dialogue", "confidence": 2}, {"label": "One-to-many communication", "confidence": 2}], "rationale": "YouTube watch history is named in the definition of Passive consumption and exposure as content that appeared on the user's screen."}
+Output: {"path": "YouTube/history/watch-history.json", "predictions": [{"label": "Passive consumption and exposure: platform-chosen content", "confidence": 85}, {"label": "Ratings and interests", "confidence": 7}, {"label": "Algorithmic and inferred profiles, usage and screen-time metrics", "confidence": 4}, {"label": "Human-machine dialogue", "confidence": 2}, {"label": "One-to-many communication", "confidence": 2}], "rationale": "YouTube watch history is named in the definition of Passive consumption and exposure: platform-chosen content as content that appeared on the user's screen."}
 
 Platform: TikTok
 Input: TikTok/Activity/Search History/SearchList
-Output: {"path": "TikTok/Activity/Search History/SearchList", "predictions": [{"label": "Human-machine dialogue", "confidence": 85}, {"label": "Passive consumption and exposure", "confidence": 7}, {"label": "Ratings and interests", "confidence": 4}, {"label": "Algorithmic and inferred profiles, usage and screen-time metrics", "confidence": 2}, {"label": "One-to-many communication", "confidence": 2}], "rationale": "Search query histories fall under Human-machine dialogue because they record what the user actively formulated, not what they were exposed to."}
+Output: {"path": "TikTok/Activity/Search History/SearchList", "predictions": [{"label": "Human-machine dialogue", "confidence": 85}, {"label": "Passive consumption and exposure: platform-chosen content", "confidence": 7}, {"label": "Ratings and interests", "confidence": 4}, {"label": "Algorithmic and inferred profiles, usage and screen-time metrics", "confidence": 2}, {"label": "One-to-many communication", "confidence": 2}], "rationale": "Search query histories fall under Human-machine dialogue because they record what the user actively formulated, not what they were exposed to."}
 
 Platform: Facebook
 Input: Facebook/ads_information/other_categories_used_to_reach_you.json
-Output: {"path": "Facebook/ads_information/other_categories_used_to_reach_you.json", "predictions": [{"label": "Algorithmic and inferred profiles, usage and screen-time metrics", "confidence": 85}, {"label": "Ratings and interests", "confidence": 7}, {"label": "Passive consumption and exposure", "confidence": 4}, {"label": "Extended profile (settings)", "confidence": 2}, {"label": "Application / third-party links", "confidence": 2}], "rationale": "These are platform-generated interest categories, not interests the user stated."}
+Output: {"path": "Facebook/ads_information/other_categories_used_to_reach_you.json", "predictions": [{"label": "Algorithmic and inferred profiles, usage and screen-time metrics", "confidence": 85}, {"label": "Ratings and interests", "confidence": 7}, {"label": "Passive consumption and exposure: platform-chosen content", "confidence": 4}, {"label": "Extended profile: settings", "confidence": 2}, {"label": "Application / third-party links", "confidence": 2}], "rationale": "These are platform-generated interest categories, not interests the user stated."}
 
 Platform: X
 Input: X/data/ip-audit.js
 Output: {"path": "X/data/ip-audit.js", "predictions": [{"label": "Login data", "confidence": 50}, {"label": "Connection / device telemetry", "confidence": 38}, {"label": "Location and GPS traces", "confidence": 6}, {"label": "Algorithmic and inferred profiles, usage and screen-time metrics", "confidence": 4}, {"label": "Application / third-party links", "confidence": 2}], "rationale": "The file logs account entry timestamps, which fits Login data, but IP addresses are listed under Connection / device telemetry; it is not continuous geospatial telemetry."}
 
+# Platform
+{PLATFORM}
+
+# Path to classify
+{PATH}
+
 """
-
-
-def kmetty2026_simple():
-    """Simplified definitions of the annotation instructions, and five ranked labels instead of three. The platform line comes from kmetty2026."""
-    base = kmetty2026()
-    start = base.index("# DDP topology")
-    scoring = base.index("# Confidence scoring")
-    path = base.index("# Platform\n{PLATFORM}")
-    out = base[:start] + _TOPOLOGY_SIMPLE + _DECISION_RULES_SIMPLE + _SCORING_TOP5 + base[path:]
-    for a, b in (("give the three most likely labels", "give the five most likely labels"),
-                 ("Choose the three best-fitting labels", "Choose the five best-fitting labels")):
-        assert a in out, a
-        out = out.replace(a, b)
-    return out
-
 
 
 # ---------------------------------------------------------------------------------------------

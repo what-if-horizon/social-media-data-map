@@ -27,7 +27,10 @@ CPU_TIME      ?= 01:00:00
 CPU_CPUS      ?= 16
 CPU_PARTITION ?=
 LOCAL         ?=
-CPU = @mkdir -p logs && $(if $(LOCAL),bash launchers/cpu_job.sh $(1) $(2),sbatch -A $(ACCOUNT) $(if $(CPU_PARTITION),-p $(CPU_PARTITION)) --time=$(CPU_TIME) --cpus-per-task=$(CPU_CPUS) --job-name=$(basename $(notdir $(1))) --output=logs/%x_%j.out --error=logs/%x_%j.err launchers/cpu_job.sh $(1) $(2))
+# AFTER=<job id>[:<job id>...]: start only after those jobs finished without error (set by `make pipeline`)
+AFTER         ?=
+DEP            = $(if $(AFTER),--dependency=afterok:$(AFTER) --kill-on-invalid-dep=yes)
+CPU = @mkdir -p logs && $(if $(LOCAL),bash launchers/cpu_job.sh $(1) $(2),sbatch -A $(ACCOUNT) $(DEP) $(if $(CPU_PARTITION),-p $(CPU_PARTITION)) --time=$(CPU_TIME) --cpus-per-task=$(CPU_CPUS) --job-name=$(basename $(notdir $(1))) --output=logs/%x_%j.out --error=logs/%x_%j.err launchers/cpu_job.sh $(1) $(2))
 
 
 #----------------------------------------------------------------------------------
@@ -50,6 +53,29 @@ start_servers: ## Start vLLM servers for development (MODEL=...)
 #make start_servers MODEL=Qwen3-30B-A3B
 #make start_servers MODEL=DeepSeek-R1
 #make start_servers MODEL=Moonlight-16B-A3B-Instruct
+
+#----------------------------------------------------------------------------------
+# RUN SEVERAL STEPS IN ORDER (each job waits for the previous one)
+#----------------------------------------------------------------------------------
+#   make pipeline-steps                                  # list the steps, in order
+#   make pipeline FROM=merge_csv TO=smoke-select         # from step merge_csv up to and including smoke-select
+#   make pipeline FROM=get_unique_paths                  # from there to the end
+#   make pipeline TO=merge_csv                           # from the start up to merge_csv
+#   make pipeline STEPS="merge_csv clean_paths"          # your own list of steps, in this order
+# Everything is submitted at once; Slurm starts a step when the previous one finished without error, and cancels the
+# rest if one fails. Only steps that are submitted with sbatch can be in the list. Variables such as SPLIT=smoke or
+# CPU_TIME=02:00:00 are passed on to every step. With LOCAL=1 the steps run one after another in this shell.
+PIPELINE_STEPS := ingest_dd flatten_dd get_unique_paths find_largest_donation merge_csv clean_paths smoke-select taxonomy-sample
+STEPS ?= $(PIPELINE_STEPS)
+FROM ?=
+TO ?=
+
+.PHONY: pipeline pipeline-steps
+pipeline: ## Run steps in order, each waiting for the previous job: make pipeline FROM=<step> TO=<step> (see pipeline-steps)
+	@bash launchers/chain.sh "$(FROM)" "$(TO)" $(STEPS)
+
+pipeline-steps: ## List the steps of make pipeline, in order
+	@n=0; for s in $(PIPELINE_STEPS); do n=$$((n+1)); printf '  %2d  %s\n' $$n $$s; done
 
 #----------------------------------------------------------------------------------
 # DATA INGEST
@@ -89,17 +115,20 @@ find_largest_donation: ## Find the largest donation
 merge_csv: ## Merge structures
 	$(call CPU,scripts/0_ingest/0.03_rnv_merge_structures.py)
 
-sample: ## Sample for inference
-	$(call CPU,scripts/0_ingest/0.04_rnv_sample_for_inference.py)
-
-annotation_sample: ## Sample for annotation
-	$(call CPU,scripts/0_ingest/0.05_rnv_sample_annotation.py)
-
 clean_paths: ## Add clean_path (no wrapper folders, no part numbers) to the merged structures and the catalogue
-	$(call CPU,scripts/0_ingest/0.06_rnv_clean_paths.py)
+	$(call CPU,scripts/0_ingest/0.04_rnv_clean_paths.py)
 
 clean_steps: ## HTML: paths explained and left unexplained after each cleaning step (needs no clean_paths)
-	$(call CPU,scripts/0_ingest/0.07_rnv_visualise_clean_steps.py)
+	$(call CPU,scripts/0_ingest/0.05_rnv_visualise_clean_steps.py)
+
+sample: ## Sample for inference
+	$(call CPU,scripts/0_ingest/0.06_rnv_sample_for_inference.py)
+
+annotation_sample: ## Sample for annotation
+	$(call CPU,scripts/0_ingest/0.07_rnv_sample_annotation.py)
+
+donation_stats: ## Donations per platform and country, and how many survive the ingest -> results/00_ingest/donation_statistics.csv
+	$(call CPU,scripts/0_ingest/0.09_rnv_donation_statistics.py)
 
 # Local only (internet and a browser; not via sbatch). Setup: pip install playwright && playwright install chromium
 meta_policy: ## Scrape the Meta Privacy Policy section 'What information do we collect?' + pop-ups to data/meta_policy/
@@ -124,6 +153,8 @@ DATA_TAX     := kmetty2026
 COUNTRIES    := ES_NL
 LAUNCHER     := launchers/parallel_llm.sh
 SOURCE_ROOT  := $(ROOT_DIR)/$(DATA_DIR)/00_ingest/005_merged_structures
+# Merged structures with a clean_path column (make clean_paths): the samples are drawn from the clean paths
+CLEANED_ROOT := $(ROOT_DIR)/$(DATA_DIR)/00_ingest/006_cleaned_structures
 REF_DIR      := $(ROOT_DIR)/$(DATA_DIR)/00_ingest/004_largest_donation
 # Method of the path standardisation (1.02): path_embed2026 (shortlist of whole paths), path_shortlist2026 (shortlists of
 # files, then fields; both need `make clean_paths` first) or path_std2026 (whole catalogue in the prompt). Outputs of the
@@ -135,8 +166,8 @@ SPLIT        ?= validation
 SAMPLE_ROOT  := $(ANNOTATION_ROOT)/sample
 # Folder names under the data root / ANNOTATION_ROOT. These are existing storage folders; to rename them, mv the
 # folders on /projects and change them here (the scripts read INFERENCE_SUBDIR from the environment).
-# A prompt other than kmetty2026 gets its own folder (02_path_classification_<DATA_TAX>), so outputs are never mixed.
-INFERENCE_SUBDIR := 02_path_classification$(if $(filter-out kmetty2026,$(DATA_TAX)),_$(DATA_TAX))
+# Every prompt gets its own folder (02_path_classification_<DATA_TAX>), so outputs are never mixed.
+INFERENCE_SUBDIR := 02_path_classification_$(DATA_TAX)
 TAXONOMY_OUT := $(ROOT_DIR)/$(DATA_DIR)/$(INFERENCE_SUBDIR)/021_classified_paths
 INFERENCE_DIR := $(ANNOTATION_ROOT)/inference/$(INFERENCE_SUBDIR)/$(SPLIT)
 STD_DIR      := $(ANNOTATION_ROOT)/inference/04_path_std/$(PATH_STD)/$(SPLIT)
@@ -183,7 +214,7 @@ path_std_TIME_youtube    := 00:30:00
 path_std_NODES_x         := 1
 path_std_TIME_x          := 00:30:00
 
-# Path standardisation of the test and validation sample (100 paths per platform; most of the time is reading
+# Path standardisation of the test and validation sample (300 paths over the platforms; most of the time is reading
 # the catalogue once per server). SPLIT=smoke is one job, see smoke_NODES/smoke_TIME below.
 path_std_run_NODES_facebook  := 1
 path_std_run_TIME_facebook   := 00:30:00
@@ -208,7 +239,7 @@ taxonomy_run_TIME_youtube    := 00:15:00
 taxonomy_run_NODES_x         := 1
 taxonomy_run_TIME_x          := 00:15:00
 
-# LLM judge (small: the smoke sample is 25 paths, test and validation are 100 rows per platform)
+# LLM judge (small: the smoke sample is 25 paths, test and validation are 300 rows in total)
 judge_NODES_facebook  := 1
 judge_TIME_facebook   := 00:15:00
 judge_NODES_instagram := 1
@@ -267,6 +298,9 @@ smoke_TIME  := 00:15:00
 # SPLIT=pool (the paths the model labels for the annotation examples, 2.08) is also one job: ~500 paths per platform
 pool_NODES  := 1
 pool_TIME   := 00:30:00
+# SPLIT=testval (the 300 paths to annotate, 2.03) is one job too
+testval_NODES := 1
+testval_TIME  := 00:30:00
 taxonomy_run_smoke_ARGS = MODULE_PATH=scripts/2_taxonomy/2.01_rnv_run_taxonomy.py \
 	INPUT_GLOB='*/*.csv' \
 	SOURCE_FOLDER=$(SAMPLE_ROOT)/$(SPLIT) \
@@ -292,7 +326,7 @@ llm-run:
 	@echo ">>> Input:  $(SOURCE_FOLDER)"
 	@echo ">>> Output: $(OUTPUT_FOLDER)/$(OUTPUT_PATTERN)"
 	@mkdir -p "$(OUTPUT_FOLDER)" logs
-	sbatch -A $(ACCOUNT) -p $(PARTITION) --time=$(TIME) \
+	sbatch -A $(ACCOUNT) $(DEP) -p $(PARTITION) --time=$(TIME) \
 		--job-name=$(JOB)_$(SUB) \
 		--nodes=$(NODES) --ntasks-per-node=1 \
 		--gpus-per-node=$(GPUS_PER_NODE) \
@@ -328,12 +362,15 @@ path_std-check: ## pytest on the path standardisation output (SPLIT=...)
 	@mkdir -p $(REPORT_DIR)
 	$(PYTHON) -m pytest tests/test_path_std_output.py -v --inference-dir=$(STD_DIR) --input-dir=$(SAMPLE_ROOT)/$(SPLIT) --ref-dir=$(REF_DIR) --results-json=$(REPORT_DIR)/$(SPLIT)_path_std_pytest.json
 
-ifneq ($(filter smoke pool,$(SPLIT)),)
+ifeq ($(SPLIT),full)
+# the production run on all clean paths of the merged structures: same as `make taxonomy`
+taxonomy-run: taxonomy
+else ifneq ($(filter smoke pool testval,$(SPLIT)),)
 # one job for all platforms
 taxonomy-run:
 	@$(MAKE) --no-print-directory llm-run JOB=taxonomy-run SUB=$(SPLIT) NODES=$(or $(NODES),$($(SPLIT)_NODES)) TIME=$(or $(TIME),$($(SPLIT)_TIME)) $(taxonomy_run_smoke_ARGS)
 else
-taxonomy-run: $(addprefix taxonomy-run-,$(PLATFORMS)) ## Run the taxonomy on a sample (SPLIT=smoke|pool|test|validation; smoke and pool = one job)
+taxonomy-run: $(addprefix taxonomy-run-,$(PLATFORMS)) ## Run the taxonomy on a sample (SPLIT=smoke|pool|testval|full; smoke, pool and testval = one job; full = all paths, as make taxonomy)
 endif
 
 .PHONY: judge judge-check-model
@@ -364,13 +401,14 @@ cancel: ## Cancel all your jobs (NAME=<job name> for one job only)
 #----------------------------------------------------------------------------------
 # TAXONOMY PHASES: smoke -> test -> validation
 #----------------------------------------------------------------------------------
+# 0. make clean_paths                        0.04: clean paths of the merged structures; the samples are drawn from them
 # 1. make smoke-select                       2.00: 5 dissimilar paths per platform (needs EMBEDDING_MODEL in .env)
-#    make sample-check                       pytest: samples from the merged structures, disjoint; smoke dissimilar
-#    make taxonomy-sample                    2.03: test (20) and validation (80) sets + annotation sheets, without smoke paths
+#    make sample-check                       pytest: samples from the cleaned structures, disjoint; smoke dissimilar
+#    make taxonomy-sample                    2.03: ONE sample of 300 paths over the platforms (more data, more paths), without smoke paths
 # 2. make taxonomy-run SPLIT=smoke          run the taxonomy (GPU; smoke is one job for all platforms)
 #    make inference-check SPLIT=smoke        pytest on the output; on failure the judge is submitted
 #    make report SPLIT=smoke                 HTML report: pytest, judge, (human evaluation)
-# 3. repeat 2 with SPLIT=test, then SPLIT=validation; once the human annotations are in:
+# 3. test and validation: make taxonomy-run SPLIT=testval (the model on the one annotation sample), annotate in the interface, then make taxonomy-split; once the human annotations are in:
 #    make eval-human SPLIT=test              2.06: accuracy against the annotations
 #    make report SPLIT=test
 
@@ -379,8 +417,8 @@ smoke-select: ## Select the smoke sample: 5 dissimilar paths per platform
 	@test -n "$(EMBEDDING_MODEL)" || (echo "ERROR: set EMBEDDING_MODEL in .env (sentence-transformers model, see .env.example)" && exit 1)
 	$(call CPU,scripts/2_taxonomy/2.00_rnv_select_smoke_sample.py)
 
-sample-check: ## pytest: samples come from the merged structures, are disjoint; smoke is small and dissimilar
-	$(PYTHON) -m pytest tests/test_samples.py -v --sample-root=$(SAMPLE_ROOT) --merged-dir=$(SOURCE_ROOT)
+sample-check: ## pytest: samples come from the cleaned structures, are disjoint; smoke is small and dissimilar
+	$(PYTHON) -m pytest tests/test_samples.py -v --sample-root=$(SAMPLE_ROOT) --cleaned-dir=$(CLEANED_ROOT)
 
 inference-check: ## pytest on the taxonomy output; submits the judge if it fails (SPLIT=...)
 	@mkdir -p $(REPORT_DIR)
@@ -406,32 +444,28 @@ id_std_val: ## Validate the id standardisation test run
 id_std_viz: ## Visualise id standardisation validation
 	$(call CPU,scripts/1_path_standardisation/1.01.02_rnv_visualisation_validation_id_standardisation.py)
 
-taxonomy-sample: ## Sample the test and validation sets from the merged structures (without the smoke sample)
-	$(call CPU,scripts/2_taxonomy/2.03_rnv_sample_test_validation.py)
+taxonomy-sample: ## Draw the 300 paths to annotate (FORCE=1 to re-draw; one sample, test/validation are split after annotating; without the smoke sample)
+	$(call CPU,scripts/2_taxonomy/2.03_rnv_sample_test_validation.py,draw $(if $(FORCE),--force))
 
-# The model's predictions for the annotation interface: prompt kmetty2026_simple (five labels), test + validation, no
-# YouTube, in ONE job (400 paths; starting the servers takes longer than the work). Output is saved per split and
-# platform: <ANNOTATION_ROOT>/inference/02_path_classification_kmetty2026_simple/<split>/<platform>/
+taxonomy-reliability: ## Intercoder reliability (Krippendorff's alpha, Cohen's kappa) of the interface CSVs in annotation/testval/
+	$(call CPU,scripts/2_taxonomy/2.11_rnv_intercoder_reliability.py)
+
+taxonomy-split: ## After annotating: split the interface CSVs (annotation/testval/*.csv) into test and validation annotations
+	$(call CPU,scripts/2_taxonomy/2.03_rnv_sample_test_validation.py,split)
+
+# The model's predictions for the annotation interface: prompt kmetty2026 (five labels), the annotation sample (testval), no
+# YouTube, in ONE job (300 paths; starting the servers takes longer than the work). Output is saved per split and
+# platform: <ANNOTATION_ROOT>/inference/02_path_classification_kmetty2026/<split>/<platform>/
 ANNOTATION_PLATFORMS := facebook instagram tiktok x
-ANNOTATION_TAX       := kmetty2026_simple
-ANNOTATION_GLOB      := $(subst $(eval ) ,:,$(foreach s,test validation,$(foreach p,$(ANNOTATION_PLATFORMS),$(s)/$(p)/*.csv)))
-.PHONY: annotation-run
-annotation-run: ## Run the taxonomy (kmetty2026_simple, 5 labels) on test + validation for the annotation interface, one GPU job
-	@$(MAKE) --no-print-directory llm-run JOB=annotation-run SUB=all NODES=$(or $(NODES),1) TIME=$(or $(TIME),00:30:00) \
-		MODULE_PATH=scripts/2_taxonomy/2.01_rnv_run_taxonomy.py \
-		INPUT_GLOB='$(ANNOTATION_GLOB)' \
-		SOURCE_FOLDER=$(SAMPLE_ROOT) \
-		OUTPUT_FOLDER=$(ANNOTATION_ROOT)/inference/02_path_classification_$(ANNOTATION_TAX) \
-		OUTPUT_PATTERN='{platform}_{n}_class_ids_$(ANNOTATION_TAX)_$(COUNTRIES)_$(MODEL_NAME).json' \
-		EXTRA_EXPORT=',DATA_TAX=$(ANNOTATION_TAX)'
-
+ANNOTATION_TAX       := kmetty2026
+ANNOTATION_GLOB      := $(subst $(eval ) ,:,$(foreach p,$(ANNOTATION_PLATFORMS),testval/$(p)/*.csv))
 .PHONY: annotation-interface-smoke
 annotation-interface-smoke: ## Test version of the interface from the smoke sample (20 paths) -> annotation/annotation_interface_smoke.html
 	PYTHONPATH=. $(PYTHON) scripts/2_taxonomy/2.09_rnv_build_annotation_interface.py --smoke
 
-# Paths of annotation-run without a valid prediction (2.10): prepare (CPU, seconds) -> annotation-retry (one GPU job) -> merge.
+# Paths of taxonomy-run SPLIT=testval without a valid prediction (2.10): prepare (CPU, seconds) -> annotation-retry (one GPU job) -> merge.
 .PHONY: annotation-retry-prepare annotation-retry annotation-retry-merge
-annotation-retry-prepare: ## Collect the failed paths of annotation-run into sample_retry/
+annotation-retry-prepare: ## Collect the failed paths of taxonomy-run SPLIT=testval into sample_retry/
 	PYTHONPATH=. $(PYTHON) scripts/2_taxonomy/2.10_rnv_retry_failed_annotation.py prepare
 
 annotation-retry: ## Re-run the failed paths (one GPU job; run annotation-retry-prepare first)
@@ -444,12 +478,12 @@ annotation-retry: ## Re-run the failed paths (one GPU job; run annotation-retry-
 		OUTPUT_PATTERN='{platform}_{n}_class_ids_$(ANNOTATION_TAX)_$(COUNTRIES)_$(MODEL_NAME).json' \
 		EXTRA_EXPORT=',DATA_TAX=$(ANNOTATION_TAX)'
 
-annotation-retry-merge: ## Merge the valid retry answers into the annotation-run output
+annotation-retry-merge: ## Merge the valid retry answers into the taxonomy-run SPLIT=testval output
 	PYTHONPATH=. $(PYTHON) scripts/2_taxonomy/2.10_rnv_retry_failed_annotation.py merge
 
-# Annotation interface for the participants (2.09): needs taxonomy-sample and annotation-run.
+# Annotation interface for the participants (2.09): needs taxonomy-sample and taxonomy-run SPLIT=testval.
 .PHONY: annotation-interface
-annotation-interface: ## Build annotation/annotation_interface.html from the test + validation samples and the model output (ALLOW_MISSING=1 to build without predictions)
+annotation-interface: ## Build annotation/annotation_interface.html from the annotation sample and the model output (ALLOW_MISSING=1 to build without predictions)
 	$(call CPU,scripts/2_taxonomy/2.09_rnv_build_annotation_interface.py,$(if $(ALLOW_MISSING),--allow-missing))
 
 # Example paths per platform and category for the annotation instructions (2.08):

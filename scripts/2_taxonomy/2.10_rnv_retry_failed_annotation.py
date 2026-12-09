@@ -1,15 +1,15 @@
 """
-Re-run the paths of the annotation run (make annotation-run) that have no valid prediction, and merge the answers in.
+Re-run the paths of the annotation run (make taxonomy-run SPLIT=testval) that have no valid prediction, and merge the answers in.
 
   make annotation-retry-prepare   # 1. CPU, seconds: failed paths -> <ANNOTATION_ROOT>/sample_retry/<split>/<platform>/
   make annotation-retry           # 2. one GPU job: 2.01 on those paths (attempt 1 as before, attempts 2-3 with more tokens)
   make annotation-retry-merge     # 3. CPU, seconds: valid retry answers replace the failed records
 
-prepare: scans <ANNOTATION_ROOT>/inference/02_path_classification_kmetty2026_simple/<split>/<platform>/*.json for records
+prepare: scans <ANNOTATION_ROOT>/inference/02_path_classification_kmetty2026/<split>/<platform>/*.json for records
          that fail validate_record (n=5), writes their paths to sample_retry/ and prints the count per split/platform.
 merge:   for every file with a retry result, replaces a failed record by the retry record if that one is valid.
          The original file is first copied to <name>.json.before_retry (once). Records that still fail stay as they were.
-Retry output goes to <...>_kmetty2026_simple_retry/, so nothing is overwritten by the GPU job.
+Retry output goes to <...>_kmetty2026_retry/, so nothing is overwritten by the GPU job.
 """
 
 import glob
@@ -20,17 +20,17 @@ import sys
 
 import pandas as pd
 
-os.environ["DATA_TAX"] = "kmetty2026_simple"  # before src.config is read: five predictions per record
+os.environ["DATA_TAX"] = "kmetty2026"  # before src.config is read: five predictions per record
 from src import config
 from src.inference import prompts as p
 from src.inference.taxonomy import valid_labels, validate_record
 
-SPLITS = ["test", "validation"]
+SPLITS = ["testval"]
 PLATFORMS = ["facebook", "instagram", "tiktok", "x"]  # no YouTube
-BASE = os.path.join(config.ANNOTATION_ROOT, "inference", "02_path_classification_kmetty2026_simple")
+BASE = os.path.join(config.ANNOTATION_ROOT, "inference", "02_path_classification_kmetty2026")
 RETRY = BASE + "_retry"
 SAMPLE_RETRY = os.path.join(config.ANNOTATION_ROOT, "sample_retry")
-LABELS = valid_labels(p.kmetty2026_simple())
+LABELS = valid_labels(p.kmetty2026())
 
 
 def failed(rec):

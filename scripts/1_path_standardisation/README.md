@@ -8,7 +8,7 @@ same data, and returns that catalogue path, or `NA`.
 ## Steps
 
 ```bash
-make clean_paths                     # once, ingest step 0.06: add clean_path to the merged structures and the catalogue
+make clean_paths                     # once, ingest step 0.04: add clean_path to the merged structures and the catalogue
 make path_std-run SPLIT=smoke        # smoke sample: 5 paths per platform, one GPU job
 make path_std-check SPLIT=smoke      # pytest on the output
 make path_std-run SPLIT=test         # test and validation sample: one GPU job per platform
@@ -16,7 +16,7 @@ make path_std-run SPLIT=validation
 make path_std                        # all merged structures, one GPU job per platform
 ```
 
-### 1. Cleaning (ingest, `scripts/0_ingest/0.06_rnv_clean_paths.py`)
+### 1. Cleaning (ingest, `scripts/0_ingest/0.04_rnv_clean_paths.py`)
 
 Removes exactly two things from a path and stores the result in a new column `clean_path`, next to the unchanged
 `final_path` (rules and their tests: `src/ingest/cleanPaths.py`, `tests/test_clean_paths.py`):
@@ -26,15 +26,15 @@ Removes exactly two things from a path and stores the result in a new column `cl
 - the part number of a split file: `posts_1.json`, `posts_2.json` become `posts.json`
 
 It does not translate anything and does not change case, so it cannot merge two different fields. It writes new folders
-(`006_cleaned_structures`, `006_cleaned_largest_donation`) and leaves `005_merged_structures` and the samples as they are.
+(`006_cleaned_structures`, `006_cleaned_largest_donation`) and leaves `005_merged_structures` as it is. **Cleaning comes before sampling:** the samplers (`2.00`, `2.03`, `2.08`) draw from the clean paths and write them as `final_path` (see `scripts/2_taxonomy/README.md`), so run `make clean_paths` first.
 On the current data, 1,061 of the 4,455 Instagram paths that are not in the catalogue are found after cleaning (24%),
 36 of 1,669 for Facebook, 19 of 234 for TikTok, none for YouTube and X (their differences are language).
 
 **Metadata files are left out earlier, in ingest step 0.01.** Some files only describe the export itself, not the
 user's data (X: `data/manifest.js` lists the archive, the account id, the generation date and the files). `0.01` drops
 their paths (`METADATA_FILES` and `is_metadata_path` in `src/ingest/cleanPaths.py`), so they never reach the merged
-structures, the catalogue or the samples. This only takes effect when the ingest is run again from `0.01`; the merged
-structures and the samples that exist now are not changed by it. To catch data that is older than this step, `0.06` and the samplers (`2.00`,
+structures, the catalogue or the samples. This only takes effect when the ingest is run again from `0.01` (then `make clean_paths`, then the samplers); the merged
+structures and the samples that exist now are not changed by it. To catch data that is older than this step, `0.04` and the samplers (`2.00`,
 `2.03`, `2.08`) stop with an error when their input still has such paths (`require_no_metadata`); the removal itself
 only happens in `0.01`.
 
@@ -99,7 +99,7 @@ default `$MODEL_DIR/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`
 | File | What it does |
 |---|---|
 | `../0_ingest/0.01_rnv_get_unique_paths.py` | Also drops metadata files of the export (see above) |
-| `../0_ingest/0.06_rnv_clean_paths.py` | Cleaning of the paths (ingest, CPU) |
+| `../0_ingest/0.04_rnv_clean_paths.py` | Cleaning of the paths (ingest, CPU) |
 | `1.02_rnv_run_path_standardisation.py` | The model matches paths to the catalogue (GPU, parallel launcher) |
 | `1.01.01`, `1.01.02` | Validation and plots of the earlier id-standardisation test run (older prompt) |
 | `src/ingest/cleanPaths.py` | The cleaning rules, `match_key` and `split_unit` (file and field of a path) |

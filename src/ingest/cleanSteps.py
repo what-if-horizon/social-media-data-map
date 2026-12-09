@@ -1,4 +1,4 @@
-"""How many paths each cleaning step explains (scripts/0_ingest/0.07_rnv_visualise_clean_steps.py).
+"""How many paths each cleaning step explains (scripts/0_ingest/0.05_rnv_visualise_clean_steps.py).
 
 A path is explained when the catalogue (the largest donation) has the same path. The steps make "the same" wider, one
 after the other, and are applied to the paths and to the catalogue alike (see src/ingest/cleanPaths.py):

@@ -7,9 +7,13 @@ import json
 import re
 
 
+# A numbered label line of a prompt: 1. "Login data", also 6a. "Extended profile: settings"
+LABEL_LINE = re.compile(r'^\s*\d+[ab]?\.\s+"(.+?)"\s*$', re.MULTILINE)
+
+
 def label_list(template):
     """The numbered labels of the prompt in their order, e.g. ['Login data', 'Connection / device telemetry', ...]."""
-    return re.findall(r'^\s*\d+\.\s+"(.+?)"\s*$', template, flags=re.MULTILINE)
+    return LABEL_LINE.findall(template)
 
 
 PLATFORM_NAMES = {"facebook": "Facebook", "instagram": "Instagram", "tiktok": "TikTok", "x": "X", "youtube": "YouTube"}
@@ -22,13 +26,13 @@ def platform_name(folder):
 
 def build_prompt(template, path, platform=None):
     # str.format would choke on the JSON braces in the prompt, so plain replace.
-    # {PLATFORM} exists only in prompts that tell the model the platform (kmetty2026_simple).
+    # {PLATFORM} exists only in prompts that tell the model the platform (kmetty2026).
     return template.replace("{PLATFORM}", platform or "unknown").replace("{PATH}", path)
 
 
 def valid_labels(template):
     """The numbered labels in the prompt, e.g. 1. "Login data"."""
-    return set(re.findall(r'^\s*\d+\.\s+"(.+?)"\s*$', template, flags=re.MULTILINE))
+    return set(LABEL_LINE.findall(template))
 
 
 def parse_prediction(raw, labels):
@@ -69,7 +73,7 @@ def extract_json_dict(raw):
 def validate_record(rec, labels, n=None):
     """Problems with one taxonomy record from scripts/2_taxonomy/2.01; empty list = valid.
 
-    Valid means: exactly n predictions (default config.N_PREDICTIONS: 3, or 5 for kmetty2026_simple), distinct labels from the taxonomy, confidences between
+    Valid means: exactly n predictions (default config.N_PREDICTIONS: 5), distinct labels from the taxonomy, confidences between
     0 and 100 that sum to 100 in descending order, and a non-empty rationale.
     """
     if n is None:

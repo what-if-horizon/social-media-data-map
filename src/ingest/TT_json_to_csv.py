@@ -53,13 +53,19 @@ def loading_data(data):
             data = json.load(file)
             if isinstance(data, str):
                 data = json.loads(data)
-    except:
-        print('JSON loading failed')
+    except Exception as e:
+        raise ValueError(f'JSON loading failed: {e}')
 
-   
-    
-    if len(data) == 0:
-        print('JSON is empty')
+    # Some donations wrap the whole structure in a one-element list: [{"Ads and data": ...}]. Unwrap it.
+    while isinstance(data, list) and len(data) == 1 and isinstance(data[0], dict):
+        data = data[0]
+
+    if not isinstance(data, dict) or len(data) == 0:
+        raise ValueError('JSON is empty or not an object')   # printed by the loop that calls this, the file is skipped
+
+    # A TikTok error response (code, name, description, ...) instead of the data
+    if {'code', 'name', 'description'} <= set(data):
+        raise ValueError('TikTok error response, no data')
 
     # Check the first (top-level) key
     first_key = next(iter(data))

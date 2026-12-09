@@ -1,0 +1,31 @@
+platform,country,stage,donations
+facebook,Netherlands,donated,55
+facebook,Spain,donated,140
+instagram,Netherlands,donated,69
+instagram,Spain,donated,199
+tiktok,Netherlands,donated,3
+tiktok,Spain,donated,22
+x,Netherlands,donated,20
+x,Spain,donated,29
+youtube,Netherlands,donated,156
+youtube,Spain,donated,192
+facebook,Netherlands,flattened,55
+facebook,Spain,flattened,127
+instagram,Netherlands,flattened,69
+instagram,Spain,flattened,197
+tiktok,Netherlands,flattened,3
+tiktok,Spain,flattened,14
+x,Netherlands,flattened,20
+x,Spain,flattened,29
+youtube,Netherlands,flattened,156
+youtube,Spain,flattened,192
+facebook,Netherlands,unique paths,55
+facebook,Spain,unique paths,127
+instagram,Netherlands,unique paths,69
+instagram,Spain,unique paths,197
+tiktok,Netherlands,unique paths,3
+tiktok,Spain,unique paths,14
+x,Netherlands,unique paths,20
+x,Spain,unique paths,29
+youtube,Netherlands,unique paths,156
+youtube,Spain,unique paths,192

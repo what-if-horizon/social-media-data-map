@@ -4,7 +4,7 @@ For every path, find the path of the catalogue (the largest donation) that holds
 cheaper than the next:
 
 1. exact:   the path is in the catalogue.
-2. clean:   after removing wrapper folders and part numbers (src/ingest/cleanPaths.py, ingest step 0.06) the path is the
+2. clean:   after removing wrapper folders and part numbers (src/ingest/cleanPaths.py, ingest step 0.04) the path is the
             same as a catalogue path.
 3. file:    the paths that are left are grouped by the file they come from. File names may have changed, so the name
             alone is not trusted. For every file the model chooses among a shortlist of the catalogue files whose names

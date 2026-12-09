@@ -1,3 +1,4 @@
+import glob
 import os
 DATA_ROOT = os.environ.get("ROOT_DIR", "/projects/prjs2007/data_donation")
 from pathlib import Path
@@ -23,6 +24,14 @@ def merge_csv(input_dir, output_dir, output_dir_20):
         existing_ids = set()
         output_dir_platform = f'{output_dir}/{platform_dir.name}/'
         output_dir_platform_20 = f'{output_dir_20}/{platform_dir.name}/'
+
+        # the output folders may not exist (a new platform, or the development folder was removed)
+        os.makedirs(output_dir_platform, exist_ok=True)
+        os.makedirs(output_dir_platform_20, exist_ok=True)
+        # chunks of an earlier run: with fewer chunks now, the old higher-numbered ones would stay and be read as data
+        for stale in glob.glob(f"{output_dir_platform}{platform_dir.name}_merged_structures_*.csv") + \
+                glob.glob(f"{output_dir_platform_20}{platform_dir.name}_merged_structures_*.csv"):
+            os.remove(stale)
 
         for file in csv_files:
             df = pd.read_csv(file)

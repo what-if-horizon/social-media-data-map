@@ -21,6 +21,8 @@
   .opt:hover { border-color:var(--accent); }
   .opt.sel { border-color:var(--accent); background:var(--accent-bg); }
   .opt.none { border-style:dashed; color:var(--muted); }
+  #doubtToggle { display:inline-block; width:auto; margin-top:12px; font-size:14px; padding:8px 12px; }
+  #doubtOpts .opt { padding:8px 12px; margin-bottom:6px; }
   #extToggle { display:inline-block; width:auto; margin-top:12px; font-size:14px; padding:8px 12px; }
   #extBox label { display:block; margin:6px 0; cursor:pointer; }
   table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:8px; }
@@ -58,7 +60,7 @@
   <h1>Annotating paths in Digital Data Packages</h1>
   <p>You will classify paths to data entries in Digital Data Packages (DDPs) from four platforms: X, Facebook, Instagram and TikTok. A language model annotates the same paths, so your labels can be compared with the model's.</p>
   <div class="instr"></div>
-  <p>The task has two parts, each ordered by platform. In part 1 the model's suggested labels are shown next to the paths; in part 2 you choose from the full list of labels only.</p>
+  <p>The task has two parts, with the platforms mixed. In part 1 the model's suggested labels are shown next to the paths; in part 2 you choose from the full list of labels only.</p>
   <p><b>When you are done</b>, download the CSV and email it to Nienke Visscher (<a href="mailto:nienke.visscher@bsc.es">nienke.visscher@bsc.es</a>). For any questions, contact the same address.</p>
   <p>Your progress is saved in this browser, so you can close the page and continue later.</p>
   <h2>Your name</h2>
@@ -100,6 +102,14 @@
     <label><input type="checkbox" id="extTakeout"> I looked up the field in a real data takeout</label>
   </div>
 
+  <button id="doubtToggle" class="opt none" type="button" aria-expanded="false">I doubt between several categories (optional)</button>
+  <div id="doubtBox" hidden>
+    <h2>Which other categories do you doubt between?</h2>
+    <p style="color:var(--muted)">Your label above is the one you are most certain about. Click the other categories that could also fit, and say why you doubt.</p>
+    <div id="doubtOpts"></div>
+    <textarea id="doubtText" placeholder="What makes it hard to choose between these categories?"></textarea>
+  </div>
+
   <div class="nav">
     <button id="prev">← Previous</button>
     <button id="next" class="primary">Next →</button>
@@ -107,7 +117,7 @@
   </div>
 </main>
 <template id="instrText">
-  <p><i>Codebook of 3 December 2026.</i> New since 20 November: category 6 is split into <b>6a</b> and <b>6b</b>, there are two new categories (<b>16. Third-party content</b> and <b>17. Unshared content</b>) and there are more decision rules.</p>
+  <p><i>Codebook of 9 December 2026.</i> New since 3 December: category 11 is split into <b>11a</b> (content the platform chose to show) and <b>11b</b> (content from sources the user chose; the former category 16), and Unshared content is category <b>16</b>, split into <b>16a</b> (fixed fields) and <b>16b</b> (free text and media). There are decision rules for these.</p>
   <h2>Steps</h2>
   <ol>
     <li>Read the path. Use every part of it: platform, folder names, file name and field names.</li>
@@ -115,6 +125,7 @@
     <li>If none of the suggested labels fits, choose <b>None of the above</b>. A table with all labels and their definitions appears; pick one there.</li>
     <li>If the path does not give you enough information to decide, choose <b>I cannot decide</b> and explain why in the text box that appears.</li>
     <li>Only if you chose <b>None of the above</b>: write a rationale of one or two sentences explaining why the label fits its definition and why none of the suggestions did. Otherwise no rationale is needed.</li>
+    <li>Optional: if you doubt between several categories for this path, first choose the label you are most certain about, then click <b>I doubt between several categories</b>, click the other categories that could also fit and say why you doubt.</li>
     <li>Optional: if you used a source outside this page to decide, click <b>I used external sources</b> and tick what you did: you checked the documentation, or you looked up the field in a real data takeout (or both).</li>
   </ol>
   <p><b>One path, one label.</b> The categories are mutually exclusive: give every path exactly one label. If a path seems to fit two, use the decision rules below to choose.</p>
@@ -123,7 +134,7 @@
   <ul>
     <li><b>Service-provider-related data:</b> data the platform records automatically about how its systems are used. These are technical and analytical records, not things the user chose to share.</li>
     <li><b>User-related data: semantically specified:</b> data about the user stored in fixed, predefined fields, so each value has a set meaning (for example a birthdate field or a list of followers). This sets it apart from free text and media, where a person decides what the content is.</li>
-    <li><b>User-related data: semantically unspecified:</b> data where the platform only provides an empty container (a text field, a JSON string or an HTML block) and a person decides what goes in it: usually the user, in category 16 someone else. You need to read, watch or listen to it to know what it means. It covers both text and media: photos, videos and voice notes.</li>
+    <li><b>User-related data: semantically unspecified:</b> data where the platform only provides an empty container (a text field, a JSON string or an HTML block) and a person decides what goes in it: the user. You need to read, watch or listen to it to know what it means. It covers both text and media: photos, videos and voice notes.</li>
   </ul>
   <h2>Decision rules</h2>
   <h3>Who recorded it: the platform or the user</h3>
@@ -148,11 +159,13 @@
   </ul>
   <h3>What the user saw, typed or shared</h3>
   <ul>
-    <li><b>Passive consumption and exposure (11) or Human-machine dialogue (15):</b> 11 is what the user was shown; 15 is what the user typed or asked. Search terms are always 15, never 8. A page the user visited from the search results is 8.</li>
-    <li><b>Passive consumption (11) or Private communication (13):</b> notifications and emails that the platform sent to the user are 13.</li>
+    <li><b>Passive consumption and exposure: platform-chosen content (11a) or Passive consumption and exposure: followed content (11b):</b> both are content the user saw and did not write. 11a is content that the platform chose to show, which the user did not choose: recommendations, suggested videos and posts, ads, the “For you” feed. 11b is content that comes from pages and people the user wants to see: posts, videos and comments from accounts the user follows, friends and subscribed channels. Ask who chose the source: the platform is 11a, the user is 11b. If the path does not show where the content came from (for example a watch history), choose 11a.</li>
+    <li><b>Passive consumption and exposure: platform-chosen content (11a) or Human-machine dialogue (15):</b> 11a is what the platform showed the user; 15 is what the user typed or asked. Search terms are always 15, never 8. A page the user visited from the search results is 8.</li>
+    <li><b>Passive consumption and exposure: platform-chosen content (11a) or Private communication (13):</b> notifications and emails that the platform sent to the user are 13.</li>
     <li><b>Contextual tags and mentions (9) or communication (13, 14):</b> a field that records a tag or a mention is 9, even when it is part of a post. In a private or direct message it is 13.</li>
     <li><b>Private communication (13) or One-to-many communication (14):</b> anything broadcast is 14, even to a restricted audience: a post in a closed Facebook group, a story for “close friends”, a post on a private account. 13 is for direct messages and group chats.</li>
-    <li><b>One-to-many communication (14), Third-party content (16) or Unshared content (17):</b> 14 is free text and media that the user shared. Text and media written by someone else are 16. Text and media that the user wrote but shared with no one are 17.</li>
+    <li><b>Unshared content: structured data (16a) or Unshared content: free text and media (16b):</b> both are about content that the user created and shared with no one. 16a is the fixed, predefined fields about it, so each value has a set meaning (for example when a draft was created, or its status). 16b is the text or media itself, which you need to read or watch to know what it means.</li>
+    <li><b>One-to-many communication (14), Passive consumption and exposure: followed content (11b) or Unshared content: free text and media (16b):</b> 14 is free text and media that the user shared. Text and media written by someone else, from a source the user chose to see, are 11b. Text and media that the user wrote but shared with no one are 16b.</li>
   </ul>
   <h3>The kind of field, not the content</h3>
   <ul>
@@ -181,82 +194,83 @@ const CATEGORIES = [
  [8,"Ratings and interests","Traces that show what content the user chooses and likes: lifestyle, consumer habits and cultural taste. Examples: likes, reactions, saved posts, favourites and bookmarks; following an organization, a page or a YouTube channel; membership of groups; pages visited from search results. The search terms themselves are 15.","User-related data: semantically specified"],
  [9,"Contextual tags and mentions","Tags and mentions attached to existing content that say who or what it relates to. Examples: photo and post tags, places tagged on posts, user mentions in comments, @username mentions in tweets. Also when part of a post; in a private or direct message it is 13.","User-related data: semantically specified"],
  [10,"Location and GPS traces","GPS and other coordinates collected by the sensors of the device or by specific apps, such as background location tracking by a smartphone. An IP address (or a city worked out from it) is 2, a city typed in the profile is 6b, a place tagged on a post is 9, a location-sharing setting is 6a.","User-related data: semantically specified"],
- [11,"Passive consumption and exposure","Records of the content the platform showed the user. The user saw this content; they did not create it. Examples: YouTube watch history and TikTok recommended video feeds. Notifications and emails the platform sent to the user are 13.","User-related data: semantically specified"],
+ ["11a","Passive consumption and exposure: platform-chosen content","Records of the content the platform showed the user, chosen by the platform and not by the user. The user saw this content; they did not create it and did not choose its source. Examples: YouTube watch history, TikTok recommended video feeds, suggested posts and the ads the user was shown. Content from pages and people the user chose to see is 11b. If the path does not show where the content came from (for example a watch history), choose 11a. Notifications and emails the platform sent to the user are 13.","User-related data: semantically specified"],
+ ["11b","Passive consumption and exposure: followed content","New category. Content written or posted by other people that comes from sources the user chose: pages and people the user follows, is friends with or subscribes to, and so wants to see. Free text and media. Examples: posts by friends on the user’s timeline, posts and videos from accounts the user follows, and comments by others on the user’s posts. The difference with 11a is who chose the source: the user (11b) or the platform (11a). Following a person is 7 and following a page or channel is 8; the content they post that the user is shown is 11b. A field that records a tag or mention of the user is 9.","User-related data: semantically specified"],
+ ["16a","Unshared content: structured data","New category. Fixed, predefined fields about content that the user created and shared with no one, so each value has a set meaning. Examples: the creation time and the status of a draft, and the name of a private list or collection that the user made. The text or media of the draft or note itself is 16b. Saved posts, favourites and bookmarks are 8. An account-wide privacy setting is 6a.","User-related data: semantically specified"],
  [12,"Profile free text / bio","Free text the user wrote about themselves on their profile, such as a bio. Structured profile fields belong under Mandatory profile fields (5) or Extended profile (6a, 6b).","User-related data: semantically unspecified"],
  [13,"Private communication","Highly directed communication: messages and media sent to one person or to a closed group chat. Examples: direct messages, group chats, voice notes, shared media, and notifications and emails that the platform sent to the user. A post in a closed group or a story for “close friends” is 14.","User-related data: semantically unspecified"],
- [14,"One-to-many communication","Free text and media the user shared with an audience, broad or restricted. Examples: public status updates, posts, shared links, stories (also for “close friends”), posts in closed groups and, most of all, comments. Content written by others is 16; content shared with no one is 17.","User-related data: semantically unspecified"],
- [15,"Human-machine dialogue","What the user typed to a system in their own words: search queries and conversations with AI chatbots. Unlike Passive consumption, this records what the user actively asked or wrote. Search terms are always 15, never 8.","User-related data: semantically unspecified"],
- [16,"Third-party content","New category. Free text and media written by other people that appear in the user’s own spaces. Examples: posts by friends on the user’s timeline and comments by others on the user’s posts. Not 11: there is a relation between the author and the user. A tag or mention of the user is 9.","User-related data: semantically unspecified"],
- [17,"Unshared content","New category. Text and media the user created but did not share with anyone else. Examples: drafts, posts set to “only me” and notes to self.","User-related data: semantically unspecified"],
+ [14,"One-to-many communication","Free text and media the user shared with an audience, broad or restricted. Examples: public status updates, posts, shared links, stories (also for “close friends”), posts in closed groups and, most of all, comments. Content written by others is 11b; content shared with no one is 16a or 16b.","User-related data: semantically unspecified"],
+ [15,"Human-machine dialogue","What the user typed to a system in their own words: search queries and conversations with AI chatbots. Unlike platform-chosen passive consumption (11a), this records what the user actively asked or wrote. Search terms are always 15, never 8.","User-related data: semantically unspecified"],
+ ["16b","Unshared content: free text and media","New category. Text and media the user created but did not share with anyone else. Examples: drafts, posts set to “only me” and notes to self. Fixed fields about a draft or note, such as its creation time or status, are 16a.","User-related data: semantically unspecified"]
 ];
-// The model still uses the 15 labels of 12112026_annotation_instructions_DDP_topology.md: its label 6
-// (Extended profile) is shown as 6a and 6b. ITEMS and the CSV column llm_top5 keep the model's own ids.
-const SPLIT_IDS = {6: ["6a", "6b"]};
-const CODEBOOK = "03122026";
+// The model uses the 19 labels of the codebook of 9 December 2026 (6a, 6b, 11a, 11b, 16a and 16b are labels of their own), so no id of
+// the model needs to be split. SPLIT_IDS = {id: [ids shown instead]} is kept for a model with an older label set.
+const SPLIT_IDS = {};
+const CODEBOOK = "09122026";
 // BEGIN ITEMS
 const ITEMS = [
  {
   "id": "facebook_0",
   "part": 1,
   "platform": "Facebook",
-  "path": "security_and_login_information/email_address_verifications.json/contact_verifications_v2/contact_type",
+  "path": "preferences/preferences/your_daily_limit.json/media",
   "top5": [
+   "6a",
+   "6b",
    1,
-   5,
    2,
-   3,
-   4
+   8
   ]
  },
  {
   "id": "facebook_1",
   "part": 1,
   "platform": "Facebook",
-  "path": "logged_information/in-app_messages/your_in-app_messages_interactions.json/fbid",
+  "path": "ads_information/messenger_threads_you_started_by_clicking_on_an_ad.json/label_values/value",
   "top5": [
-   13,
-   14,
+   "11a",
+   4,
+   8,
+   "11b",
+   15
+  ]
+ },
+ {
+  "id": "instagram_2",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "your_instagram_activity/threads/interest_feeds_on_threads.json/text_post_app_text_app_interest_feeds/string_map_data/Feed type/timestamp",
+  "top5": [
+   "11a",
+   "11b",
+   8,
+   4,
+   15
+  ]
+ },
+ {
+  "id": "tiktok_3",
+  "part": 1,
+  "platform": "TikTok",
+  "path": "Profile And Settings/Follower/IsFastLane",
+  "top5": [
+   "6a",
    7,
    4,
-   1
-  ]
- },
- {
-  "id": "facebook_2",
-  "part": 1,
-  "platform": "Facebook",
-  "path": "preferences/preferences/your_fundraiser_settings.json/label_values/timestamp_value",
-  "top5": [
-   6,
    1,
-   4,
-   2,
-   5
+   2
   ]
  },
  {
-  "id": "facebook_3",
+  "id": "instagram_4",
   "part": 1,
-  "platform": "Facebook",
-  "path": "logged_information/search/your_educational_notification_interactions.json/media",
+  "platform": "Instagram",
+  "path": "personal_information/personal_information/personal_information.json/profile_user/string_map_data/Pronouns/timestamp",
   "top5": [
-   8,
-   11,
-   15,
-   4,
-   3
-  ]
- },
- {
-  "id": "facebook_4",
-  "part": 1,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/events/your_event_invitation_links.json/media",
-  "top5": [
-   14,
-   13,
+   "6b",
+   5,
+   "6a",
    9,
-   8,
    4
   ]
  },
@@ -264,1091 +278,1085 @@ const ITEMS = [
   "id": "facebook_5",
   "part": 1,
   "platform": "Facebook",
-  "path": "ads_information/service_texts_received.json/label_values/label",
+  "path": "logged_information/interactions/recently_viewed.json/recently_viewed/children/entries/data/watch_time",
   "top5": [
-   11,
-   4,
-   8,
-   3,
-   2
-  ]
- },
- {
-  "id": "facebook_6",
-  "part": 1,
-  "platform": "Facebook",
-  "path": "personal_information/facebook_accounts_center/crowdsourcing_questions_stats.json/media",
-  "top5": [
-   14,
+   "11a",
+   "11b",
    8,
    4,
-   12,
-   13
-  ]
- },
- {
-  "id": "facebook_7",
-  "part": 1,
-  "platform": "Facebook",
-  "path": "youtube_takeout/history/watch-history.json/description",
-  "top5": [
-   11,
-   8,
-   4,
-   15,
-   14
-  ]
- },
- {
-  "id": "facebook_8",
-  "part": 1,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/dating/your_dating_profile.json/dating_profile_v2/music",
-  "top5": [
-   8,
-   6,
-   7,
-   11,
    15
   ]
  },
  {
-  "id": "facebook_9",
+  "id": "tiktok_6",
   "part": 1,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/facebook_marketplace/your_marketplace_search_filters.json/label_values/dict/label",
+  "platform": "TikTok",
+  "path": "Profile/Profile Info/ProfileMap/telephoneNumber",
   "top5": [
-   6,
-   8,
+   "6b",
    1,
+   5,
+   "6a",
+   2
+  ]
+ },
+ {
+  "id": "tiktok_7",
+  "part": 1,
+  "platform": "TikTok",
+  "path": "App Settings/Block/App",
+  "top5": [
+   "6a",
+   3,
+   1,
+   2,
+   10
+  ]
+ },
+ {
+  "id": "x_8",
+  "part": 1,
+  "platform": "X",
+  "path": "data/ad-mobile-conversions-unattributed.js/ad/adsUserData/unattributedMobileAppConversions/conversions/conversionEvent",
+  "top5": [
+   4,
+   "11a",
+   8,
    3,
    2
+  ]
+ },
+ {
+  "id": "instagram_9",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "personal_information/profile_information/the_ways_we_can_send_you_notifications.json/label_values/label",
+  "top5": [
+   "6a",
+   "6b",
+   5,
+   2,
+   1
   ]
  },
  {
   "id": "facebook_10",
   "part": 1,
   "platform": "Facebook",
-  "path": "your_facebook_activity/saved_items_and_collections/collections.json/media",
+  "path": "your_facebook_activity/messages/inbox/$USERNAME/message.json/messages/is_geoblocked_for_viewer",
   "top5": [
-   8,
-   14,
    13,
-   15,
-   1
+   "16a",
+   4,
+   2,
+   "11a"
   ]
  },
  {
   "id": "facebook_11",
   "part": 1,
   "platform": "Facebook",
-  "path": "personal_information/profile_information/profile_update_history.json/profile_updates_v2/attachments/data/life_event/start_date/year",
+  "path": "preferences/preferences/your_mobile_app_preferences.json/fbid",
   "top5": [
-   6,
+   1,
    5,
-   7,
-   8,
-   10
+   2,
+   "6a",
+   4
   ]
  },
  {
   "id": "facebook_12",
   "part": 1,
   "platform": "Facebook",
-  "path": "your_facebook_activity/groups/group_invites_you've_sent.json/fbid",
+  "path": "security_and_login_information/your_facebook_activity_history.json/last_activity_v2/last_activity_time/Workplace per a Android/activity_by_day",
   "top5": [
-   8,
-   7,
-   4,
-   11,
-   3
-  ]
- },
- {
-  "id": "facebook_13",
-  "part": 1,
-  "platform": "Facebook",
-  "path": "preferences/preferences/your_camera_roll_controls.json/fbid",
-  "top5": [
-   6,
    1,
-   3,
+   2,
    4,
+   "11a",
    15
   ]
  },
  {
-  "id": "facebook_14",
+  "id": "instagram_13",
   "part": 1,
-  "platform": "Facebook",
-  "path": "logged_information/other_logged_information/your_activity_of_digital_items_owned.json/label_values/label",
+  "platform": "Instagram",
+  "path": "connections/followers_and_following/custom_lists.json/relationships_custom_lists/string_map_data/Fecha de creaciÃ³n/href",
   "top5": [
-   6,
-   5,
+   "16a",
    7,
-   8,
-   4
+   "6b",
+   "16b",
+   3
   ]
  },
  {
-  "id": "facebook_15",
+  "id": "x_14",
   "part": 1,
-  "platform": "Facebook",
-  "path": "personal_information/facebook_accounts_center/accounts_center.json/label_values/label",
+  "platform": "X",
+  "path": "data/direct-messages-group.js/dmConversation/messages/messageCreate/reactions/senderId",
   "top5": [
-   3,
-   6,
-   5,
-   7,
-   8
+   13,
+   14,
+   "11b",
+   15,
+   "16b"
+  ]
+ },
+ {
+  "id": "instagram_15",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "your_instagram_activity/messages/reported_conversations.json/ig_reported_conversations/messages/audio_files",
+  "top5": [
+   13,
+   14,
+   "16b",
+   "11a",
+   15
   ]
  },
  {
   "id": "facebook_16",
   "part": 1,
   "platform": "Facebook",
-  "path": "personal_information/other_personal_information/your_business_manager_contact_preferences.json/label_values/value",
+  "path": "Takeout/Cronología/Settings.json/modifiedTime",
   "top5": [
-   6,
-   5,
-   1,
-   3,
-   7
-  ]
- },
- {
-  "id": "facebook_17",
-  "part": 1,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/facebook_marketplace/messages_sent_on_a_thread.json/media",
-  "top5": [
-   13,
-   14,
-   15,
-   7,
-   8
-  ]
- },
- {
-  "id": "facebook_18",
-  "part": 1,
-  "platform": "Facebook",
-  "path": "preferences/preferences/memorialization_settings.json/timestamp",
-  "top5": [
-   6,
+   "6a",
    1,
    2,
-   4,
-   11
+   "6b",
+   4
   ]
  },
  {
-  "id": "facebook_19",
+  "id": "instagram_17",
   "part": 1,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/posts/your_posts__check_ins__photos_and_videos_1.json/tags/name",
+  "platform": "Instagram",
+  "path": "personal_information/autofill_information/in-app_browser_autofill_settings.json/fbid",
   "top5": [
-   9,
-   8,
-   7,
-   14,
-   10
-  ]
- },
- {
-  "id": "facebook_20",
-  "part": 1,
-  "platform": "Facebook",
-  "path": "connections/friends/sent_friend_requests.json/sent_requests_v2/name",
-  "top5": [
-   7,
-   8,
+   "6b",
+   5,
+   "6a",
    3,
+   1
+  ]
+ },
+ {
+  "id": "instagram_18",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "personal_information/personal_information/profile_changes.json/profile_profile_change/string_map_data/Gewijzigd/href",
+  "top5": [
+   "6a",
+   "6b",
+   5,
    1,
    2
+  ]
+ },
+ {
+  "id": "instagram_19",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "personal_information/personal_information/reposts.json/profile_media_reposts/media_map_data/Content/media_metadata/video_metadata/exif_data/source_type",
+  "top5": [
+   2,
+   4,
+   "6b",
+   10,
+   "16a"
+  ]
+ },
+ {
+  "id": "instagram_20",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "your_instagram_activity/threads/threads_and_replies.json/text_post_app_text_posts/media/text_app_post/reply_control",
+  "top5": [
+   "6a",
+   14,
+   "16b",
+   "11a",
+   7
   ]
  },
  {
   "id": "facebook_21",
   "part": 1,
   "platform": "Facebook",
-  "path": "logged_information/other_logged_information/your_privacy_checkup_interactions.json/fbid",
+  "path": "your_facebook_activity/navigation_bar/navigation_bar_shortcut_history.json/label_values/label",
   "top5": [
-   5,
-   1,
-   3,
    4,
-   2
+   "11a",
+   1,
+   2,
+   3
   ]
  },
  {
   "id": "facebook_22",
   "part": 1,
   "platform": "Facebook",
-  "path": "your_facebook_activity/posts/posts_on_other_pages_and_profiles.json/label_values/dict/dict/label",
+  "path": "logged_information/in-app_messages/your_in-app_messages_interactions.json/label_values/value",
   "top5": [
+   13,
+   "11a",
+   15,
+   3,
+   14
+  ]
+ },
+ {
+  "id": "instagram_23",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "preferences/your_topics/recommended_topics.json/topics_your_topics/string_map_data/Naam/value",
+  "top5": [
+   4,
+   "11a",
+   8,
+   15,
+   "6b"
+  ]
+ },
+ {
+  "id": "tiktok_24",
+  "part": 1,
+  "platform": "TikTok",
+  "path": "Direct Message/Direct Messages/ChatHistory/Chat History with $USERNAME:/From",
+  "top5": [
+   13,
    14,
    9,
-   8,
-   7,
-   3
-  ]
- },
- {
-  "id": "facebook_23",
-  "part": 1,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/other_activity/your_recently_used_emojis.json/label_values/label",
-  "top5": [
-   8,
-   11,
    15,
-   14,
-   13
+   "11a"
   ]
  },
  {
-  "id": "facebook_24",
+  "id": "instagram_25",
   "part": 1,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/posts/your_posts__check_ins__photos_and_videos_1.json/attachments/data/life_event/start_date/day",
+  "platform": "Instagram",
+  "path": "your_instagram_activity/fundraisers/fundraisers.json/fundraisers_standalone_fundraisers/string_map_data/End Time/timestamp",
   "top5": [
-   6,
-   5,
-   7,
+   "16a",
    8,
-   11
-  ]
- },
- {
-  "id": "facebook_25",
-  "part": 1,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/events/your_events_ads_activity.json/media",
-  "top5": [
-   14,
-   8,
-   4,
-   11,
-   15
+   "11a",
+   "6b",
+   3
   ]
  },
  {
   "id": "facebook_26",
   "part": 1,
   "platform": "Facebook",
-  "path": "logged_information/location/your_privacy_jurisdiction.json/ent_name",
+  "path": "your_facebook_activity/facebook_marketplace/conversations_you_had_as_a_buyer.json/label_values/timestamp_value",
   "top5": [
-   5,
-   6,
-   10,
-   1,
-   2
+   13,
+   "16a",
+   "11b",
+   14,
+   9
   ]
  },
  {
   "id": "facebook_27",
   "part": 1,
   "platform": "Facebook",
-  "path": "your_facebook_activity/posts/your_videos.json/videos_v2/title",
+  "path": "connections/friends/suggested_friends.json/fbid",
   "top5": [
-   14,
-   12,
+   4,
+   7,
    8,
-   13,
-   11
+   "11a",
+   2
   ]
  },
  {
-  "id": "facebook_28",
+  "id": "instagram_28",
   "part": 1,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/groups/group_invites_you've_sent.json/label_values/dict/title",
+  "platform": "Instagram",
+  "path": "your_instagram_activity/monetization/gifts.json/monetization_content_appreciation/string_map_data/Time of seeing onboarding confirmation screen/href",
   "top5": [
-   8,
-   7,
-   3,
+   "11a",
+   "11b",
+   15,
    4,
    1
   ]
  },
  {
-  "id": "facebook_29",
+  "id": "instagram_29",
   "part": 1,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/navigation_bar/notification_tab_display_information.json/media",
+  "platform": "Instagram",
+  "path": "personal_information/device_information/camera_information.json/devices_camera/string_map_data/Supported SDK Versions/href",
   "top5": [
-   11,
-   4,
-   8,
-   7,
-   3
+   2,
+   1,
+   3,
+   5,
+   "6b"
   ]
  },
  {
   "id": "facebook_30",
   "part": 1,
   "platform": "Facebook",
-  "path": "Takeout/Aplicación Home/HomeApp.json/Home App Data/unassigned_devices/supported_traits",
+  "path": "personal_information/other_personal_information/your_address_books.json/address_book_v2/address_book/updated_timestamp",
   "top5": [
-   2,
+   "16a",
+   7,
+   "6b",
    1,
-   4,
-   10,
    3
   ]
  },
  {
-  "id": "facebook_31",
+  "id": "instagram_31",
   "part": 1,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/groups/group_posts_and_comments.json/group_posts_v2/attachments/data/external_context/url",
-  "top5": [
-   14,
-   8,
-   9,
-   11,
-   3
-  ]
+  "platform": "Instagram",
+  "path": "your_instagram_activity/messages/message_requests/sandrarefrigeradorescientificosmantenimientoreparaciondemaquinasedgarborgesand11others_8635704144065.json/is_pending",
+  "top5": []
  },
  {
   "id": "facebook_32",
   "part": 1,
   "platform": "Facebook",
-  "path": "your_facebook_activity/posts/posts_on_other_pages_and_profiles.json/label_values/dict/dict/timestamp_value",
+  "path": "security_and_login_information/your_facebook_activity_history.json/last_activity_v2/last_activity_time/Facebook Messenger per a BlackBerry/activity_by_day",
   "top5": [
-   14,
-   11,
-   8,
-   7,
-   15
+   1,
+   2,
+   4,
+   "6a",
+   "16a"
   ]
  },
  {
   "id": "facebook_33",
   "part": 1,
   "platform": "Facebook",
-  "path": "logged_information/activity_messages/people_and_friends.json/label_values/label",
+  "path": "your_facebook_activity/posts/media_used_for_memories.json/label_values/media/creation_timestamp",
   "top5": [
-   7,
+   "16a",
+   14,
+   "11a",
    8,
-   13,
-   3,
-   1
+   "6b"
   ]
  },
  {
-  "id": "facebook_34",
+  "id": "instagram_34",
   "part": 1,
-  "platform": "Facebook",
-  "path": "personal_information/facebook_accounts_center/your_account_password_information.json/media",
+  "platform": "Instagram",
+  "path": "security_and_login_information/login_and_profile_creation/instagram_signup_details.json/account_history_registration_info/string_map_data/Phone Number/href",
   "top5": [
+   5,
    1,
-   6,
+   "6b",
    3,
-   4,
-   11
+   2
   ]
  },
  {
   "id": "facebook_35",
   "part": 1,
   "platform": "Facebook",
-  "path": "Takeout/Cronología/Settings.json/deviceSettings/deviceSpec/manufacturer",
+  "path": "security_and_login_information/record_details.json/admin_records_v2/extra_info/new_name",
   "top5": [
-   2,
+   5,
    1,
-   4,
-   10,
-   3
+   3,
+   "6b",
+   4
   ]
  },
  {
-  "id": "facebook_36",
+  "id": "x_36",
   "part": 1,
-  "platform": "Facebook",
-  "path": "personal_information/facebook_accounts_center/accounts_center.json/label_values/dict/dict/dict/title",
+  "platform": "X",
+  "path": "data/contact.js/contact/phoneNumbers",
   "top5": [
-   6,
+   "6b",
    5,
-   12,
-   1,
-   3
+   "6a",
+   7,
+   8
   ]
  },
  {
   "id": "facebook_37",
   "part": 1,
   "platform": "Facebook",
-  "path": "your_facebook_activity/groups/your_comments_in_groups.json/group_comments_v2/timestamp",
+  "path": "Takeout/Cronología/Settings.json/deviceSettings/deviceSpec/isLowRam",
   "top5": [
-   14,
-   13,
-   7,
-   8,
-   11
+   2,
+   "6a",
+   1,
+   4,
+   3
   ]
  },
  {
   "id": "facebook_38",
   "part": 1,
   "platform": "Facebook",
-  "path": "ads_information/ad_preferences.json/label_values/vec",
+  "path": "apps_and_websites_off_of_facebook/your_activity_off_meta_technologies.json/title",
   "top5": [
-   4,
-   8,
-   11,
    3,
+   "6a",
+   8,
+   2,
    1
   ]
  },
  {
-  "id": "facebook_39",
+  "id": "tiktok_39",
   "part": 1,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/other_activity/reshare_education.json/fbid",
+  "platform": "TikTok",
+  "path": "Profile/Profile Info/ProfileMap/PlatformInfo/Platform",
   "top5": [
-   14,
-   8,
-   11,
-   7,
+   2,
+   5,
+   "6b",
+   1,
    3
   ]
  },
  {
-  "id": "facebook_40",
+  "id": "instagram_40",
   "part": 1,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/$USERNAME/message_1.json/messages/sticker/ai_stickers",
+  "platform": "Instagram",
+  "path": "logged_information/notifications/notifications.json/notifications_v2/href",
   "top5": [
    13,
+   "11a",
    14,
-   15,
-   3,
-   7
+   9,
+   4
   ]
  },
  {
-  "id": "facebook_41",
+  "id": "x_41",
   "part": 1,
-  "platform": "Facebook",
-  "path": "logged_information/interactions/survey_responses.json/ace_survey_responses_v2/raw_timestamp",
+  "platform": "X",
+  "path": "data/tweets.js/tweet/extended_entities/media/additional_media_info/embeddable",
   "top5": [
-   15,
-   8,
    14,
-   12,
-   13
+   "16a",
+   "11a",
+   8,
+   "6a"
   ]
  },
  {
-  "id": "facebook_42",
+  "id": "instagram_42",
   "part": 1,
-  "platform": "Facebook",
-  "path": "preferences/preferences/your_preferred_categories.json/ent_name",
+  "platform": "Instagram",
+  "path": "personal_information/information_about_you/profile_based_in.json/inferred_data_primary_location/title",
   "top5": [
-   8,
-   6,
    4,
-   1,
+   10,
+   "6b",
+   5,
    2
   ]
  },
  {
-  "id": "facebook_43",
+  "id": "instagram_43",
   "part": 1,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/posts/posts_on_other_pages_and_profiles.json/label_values/dict/dict/media/dubbing_info",
+  "platform": "Instagram",
+  "path": "your_instagram_activity/saved/saved_locations.json/saved_saved_locations/string_map_data/Latitude/href",
   "top5": [
-   14,
-   11,
-   15,
-   3,
-   4
+   8,
+   "6b",
+   9,
+   10,
+   "16a"
   ]
  },
  {
   "id": "facebook_44",
   "part": 1,
   "platform": "Facebook",
-  "path": "security_and_login_information/your_facebook_activity_history.json/last_activity_v2/last_activity_time/Facebook voor elke telefoon/activity_by_day",
+  "path": "preferences/preferences/interactions_with_marketplace_ads.json/fbid",
   "top5": [
-   1,
-   2,
    4,
-   10,
-   6
+   "11a",
+   8,
+   "6a",
+   1
   ]
  },
  {
   "id": "facebook_45",
   "part": 1,
   "platform": "Facebook",
-  "path": "personal_information/profile_information/profile_information.json/profile_v2/phone_numbers/verified",
+  "path": "your_facebook_activity/posts/your_posts__check_ins__photos_and_videos.json/attachments/data/media/media_metadata/video_metadata/exif_data/upload_ip",
   "top5": [
-   5,
-   6,
-   1,
    2,
-   4
-  ]
- },
- {
-  "id": "facebook_46",
-  "part": 1,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/groups/your_contributions.json/fbid",
-  "top5": [
-   14,
-   13,
-   7,
-   8,
-   11
-  ]
- },
- {
-  "id": "facebook_47",
-  "part": 1,
-  "platform": "Facebook",
-  "path": "personal_information/profile_information/the_ways_we_can_send_you_notifications.json/label_values/ent_field_name",
-  "top5": [
-   6,
-   5,
-   3,
-   4,
-   2
-  ]
- },
- {
-  "id": "facebook_48",
-  "part": 1,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/other_activity/your_information_download_requests.json/label_values/vec",
-  "top5": [
    1,
+   10,
    4,
-   6,
-   5,
    3
   ]
  },
  {
-  "id": "facebook_49",
+  "id": "tiktok_46",
   "part": 1,
-  "platform": "Facebook",
-  "path": "preferences/preferences/consent_for_combining_facebook_and_messenger_data.json/label_values/label",
+  "platform": "TikTok",
+  "path": "Video/Videos/VideoList/Sound",
   "top5": [
-   6,
+   "16a",
+   "16b",
+   "11b",
+   8,
+   3
+  ]
+ },
+ {
+  "id": "instagram_47",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "connections/contacts/synced_contacts.json/contacts_contact_info/string_map_data/First Name/href",
+  "top5": [
+   7,
+   "6b",
    3,
    1,
-   4,
-   7
-  ]
- },
- {
-  "id": "instagram_50",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "your_instagram_activity/saved/saved_music.json/saved_saved_music/string_map_data/Song Name/value",
-  "top5": [
-   8,
-   11,
-   4,
-   15,
-   14
-  ]
- },
- {
-  "id": "instagram_51",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "ads_information/ads_and_topics/profiles_you're_not_interested_in.json/impressions_history_recs_hidden_authors/string_map_data/Gebruikersnaam/value",
-  "top5": [
-   8,
-   4,
-   6,
-   1,
    2
+  ]
+ },
+ {
+  "id": "instagram_48",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "user_data_tiktok.json/Tiktok Live/Go Live Settings/SettingsMap/Show your username and gift information in features with ranking lists",
+  "top5": [
+   "6a",
+   "6b",
+   1,
+   2,
+   3
+  ]
+ },
+ {
+  "id": "tiktok_49",
+  "part": 1,
+  "platform": "TikTok",
+  "path": "Profile And Settings/Following/Following/UserName",
+  "top5": [
+   7,
+   8,
+   "11b",
+   3,
+   4
+  ]
+ },
+ {
+  "id": "facebook_50",
+  "part": 1,
+  "platform": "Facebook",
+  "path": "preferences/preferences/browser_push_notifications.json/ent_name",
+  "top5": [
+   "6a",
+   "6b",
+   1,
+   2,
+   3
+  ]
+ },
+ {
+  "id": "x_51",
+  "part": 1,
+  "platform": "X",
+  "path": "data/ni-devices.js/niDeviceResponse/messagingDevice/carrier",
+  "top5": [
+   2,
+   1,
+   3,
+   "6a",
+   10
   ]
  },
  {
   "id": "instagram_52",
   "part": 1,
   "platform": "Instagram",
-  "path": "logged_information/past_instagram_insights/content_interactions.json/organic_insights_interactions/string_map_data/Interacciones con el vÃ­deo (Delta)/href",
+  "path": "$USERNAME/message.json/is_pending",
   "top5": [
-   8,
-   11,
-   4,
-   7,
-   3
+   "16b",
+   13,
+   14,
+   "16a",
+   "11b"
   ]
  },
  {
-  "id": "instagram_53",
+  "id": "facebook_53",
   "part": 1,
-  "platform": "Instagram",
-  "path": "logged_information/past_instagram_insights/audience_insights.json/organic_insights_audience/string_map_data/Actividad de seguidores del miÃ©rcoles/timestamp",
+  "platform": "Facebook",
+  "path": "your_facebook_activity/facebook_marketplace/for-sale_group_preferences.json/fbid",
   "top5": [
+   "6a",
+   8,
    4,
    7,
-   8,
-   11,
-   3
+   1
   ]
  },
  {
-  "id": "instagram_54",
+  "id": "tiktok_54",
   "part": 1,
-  "platform": "Instagram",
-  "path": "your_instagram_activity/threads/personal_information.json/text_post_app_text_post_app_profile/string_map_data/Phone number/timestamp",
+  "platform": "TikTok",
+  "path": "Activity/Activity Summary/ActivitySummaryMap/note",
   "top5": [
-   5,
-   6,
-   1,
-   2,
-   3
+   "16b",
+   "16a",
+   15,
+   "11a",
+   4
   ]
  },
  {
   "id": "instagram_55",
   "part": 1,
   "platform": "Instagram",
-  "path": "instagram_takeout_dutch/security_and_login_information/login_and_profile_creation/last_known_location.json/account_history_imprecise_last_known_location/string_map_data/Imprecise Latitude/href",
+  "path": "user_data_tiktok.json/Profile/Autofill/PhoneNumber",
   "top5": [
-   10,
+   "6b",
    1,
-   2,
-   4,
-   3
+   5,
+   "6a",
+   9
   ]
  },
  {
   "id": "instagram_56",
   "part": 1,
   "platform": "Instagram",
-  "path": "personal_information/personal_information/instagram_friend_map.json/profile_friend_map/string_map_data/Incoming requests/timestamp",
+  "path": "your_facebook_activity/messages/secret_conversations.json/secret_conversations_v2/armadillo_devices/device_os_version",
   "top5": [
-   7,
-   1,
    2,
-   4,
-   8
-  ]
- },
- {
-  "id": "instagram_57",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "logged_information/past_instagram_insights/content_interactions.json/organic_insights_interactions/string_map_data/Interacciones con historias/value",
-  "top5": [
-   4,
-   8,
-   11,
-   7,
-   1
-  ]
- },
- {
-  "id": "instagram_58",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "logged_information/past_instagram_insights/audience_insights.json/organic_insights_audience/string_map_data/Friday follower activity/value",
-  "top5": [
-   4,
-   8,
-   7,
-   11,
-   10
-  ]
- },
- {
-  "id": "instagram_59",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "logged_information/past_instagram_insights/audience_insights.json/organic_insights_audience/string_map_data/Total Follower Percentage for Women/href",
-  "top5": [
-   4,
-   7,
-   8,
-   11,
-   3
-  ]
- },
- {
-  "id": "instagram_60",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "your_instagram_activity/threads/interest_feeds_on_threads.json/text_post_app_text_app_interest_feeds/string_map_data/Feed type/href",
-  "top5": [
-   11,
-   8,
-   4,
-   2,
-   1
-  ]
- },
- {
-  "id": "instagram_61",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "logged_information/past_instagram_insights/content_interactions.json/organic_insights_interactions/string_map_data/Interacties met reels/href",
-  "top5": [
-   8,
-   11,
-   14,
-   7,
-   3
-  ]
- },
- {
-  "id": "instagram_62",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "user_data_tiktok.json/Your Activity/Follower/FansList/UserName",
-  "top5": [
-   7,
-   8,
-   4,
-   6,
-   1
-  ]
- },
- {
-  "id": "instagram_63",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "your_instagram_activity/$USERNAME/message_1.json/messages/share/media",
-  "top5": [
-   13,
-   14,
-   15,
-   3,
-   11
-  ]
- },
- {
-  "id": "instagram_64",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "logged_information/notifications/notifications.json/notifications_v2/unread",
-  "top5": [
-   11,
-   4,
-   3,
-   1,
-   2
-  ]
- },
- {
-  "id": "instagram_65",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "instagram_takeout_dutch/connections/followers_and_following/blocked_profiles.json/relationships_blocked_users/title",
-  "top5": [
-   7,
-   6,
-   8,
-   1,
-   2
-  ]
- },
- {
-  "id": "instagram_66",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "logged_information/past_instagram_insights/audience_insights.json/organic_insights_audience/string_map_data/Diferencia de seguidores/value",
-  "top5": [
-   4,
-   7,
-   8,
-   11,
-   3
-  ]
- },
- {
-  "id": "instagram_67",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "your_instagram_activity/story_interactions/question_media_response.json/story_activities_questions_media/title",
-  "top5": [
-   14,
-   12,
-   8,
-   15,
-   11
-  ]
- },
- {
-  "id": "instagram_68",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "your_facebook_activity/other_activity/your_content_visibility_notification_history.json/fbid",
-  "top5": [
-   11,
-   4,
-   8,
-   9,
-   14
-  ]
- },
- {
-  "id": "instagram_69",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "instagram_takeout_dutch/personal_information/personal_information/personal_information.json/profile_user/media_map_data/Profile Photo/title",
-  "top5": [
-   12,
-   6,
-   5,
-   7,
-   8
-  ]
- },
- {
-  "id": "instagram_70",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "logged_information/past_instagram_insights/audience_insights.json/organic_insights_audience/string_map_data/Actividad del seguidor durante el miÃ©rcoles/href",
-  "top5": [
-   7,
-   8,
-   11,
-   3,
-   1
-  ]
- },
- {
-  "id": "instagram_71",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "preferences/preferences/your_accessibility_settings.json/label_values/label",
-  "top5": [
-   6,
    1,
    3,
-   4,
-   5
+   "6a",
+   "16a"
   ]
  },
  {
-  "id": "instagram_72",
+  "id": "facebook_57",
   "part": 1,
-  "platform": "Instagram",
-  "path": "personal_information/personal_information/reposts.json/profile_media_reposts/media_map_data/Content/media_metadata/video_metadata/exif_data/camera_position",
+  "platform": "Facebook",
+  "path": "preferences/preferences/dark_mode_settings.json/media",
   "top5": [
-   10,
-   2,
-   4,
-   11,
-   8
-  ]
- },
- {
-  "id": "instagram_73",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "your_instagram_activity/saved/saved_locations.json/saved_saved_locations/string_map_data/Latitude/value",
-  "top5": [
-   10,
-   8,
-   6,
-   1,
-   2
-  ]
- },
- {
-  "id": "instagram_74",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "your_instagram_activity/threads/personal_information.json/text_post_app_text_post_app_profile/string_map_data/E-mailadres/value",
-  "top5": [
-   5,
-   1,
-   6,
-   7,
-   3
-  ]
- },
- {
-  "id": "instagram_75",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "preferences/settings/consents.json/label_values/label",
-  "top5": [
-   6,
-   3,
-   4,
-   2,
-   5
-  ]
- },
- {
-  "id": "instagram_76",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "logged_information/past_instagram_insights/posts.json/organic_insights_posts/string_map_data/Comentarios/value",
-  "top5": [
-   4,
-   11,
-   8,
-   7,
-   1
-  ]
- },
- {
-  "id": "instagram_77",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "connections/followers_and_following/custom_lists.json/relationships_custom_lists/string_map_data/Ãltima actualizaciÃ³n:/timestamp",
-  "top5": [
-   7,
-   8,
-   4,
-   1,
-   2
-  ]
- },
- {
-  "id": "instagram_78",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "security_and_login_information/ip_address_activity.json/used_ip_address_v2/timestamp",
-  "top5": [
-   2,
-   1,
-   10,
-   4,
-   3
-  ]
- },
- {
-  "id": "instagram_79",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "personal_information/autofill_information/in-app_browser_autofill_settings.json/label_values/label",
-  "top5": [
-   6,
-   1,
-   2,
-   4,
-   3
-  ]
- },
- {
-  "id": "instagram_80",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "your_instagram_activity/$USERNAME/message_1.json/title",
-  "top5": [
-   13,
-   14,
-   15,
-   1,
-   2
-  ]
- },
- {
-  "id": "instagram_81",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "personal_information/personal_information/note_interactions.json/profile_note_interactions/string_map_data/Ãltimas notas de hora de visita/href",
-  "top5": [
-   12,
-   14,
-   13,
-   15,
-   11
-  ]
- },
- {
-  "id": "instagram_82",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "ig/personal_information/device_information/camera_information.json/devices_camera/string_map_data/Face Tracker Version/value",
-  "top5": [
-   2,
-   1,
-   4,
-   10,
-   3
-  ]
- },
- {
-  "id": "instagram_83",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "personal_information/personal_information/profile_changes.json/profile_profile_change/string_map_data/Previous value/timestamp",
-  "top5": [
-   6,
-   5,
-   12,
-   3,
-   7
-  ]
- },
- {
-  "id": "instagram_84",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "personal_information/personal_information/reposts.json/profile_media_reposts/media_map_data/Content/media_metadata/camera_metadata/has_camera_metadata",
-  "top5": [
-   2,
-   10,
-   4,
-   11,
-   14
-  ]
- },
- {
-  "id": "instagram_85",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "meta-2025-Dec-05-01-59-38/instagram-this_dutch_home-2025-12-05-ePQDb50C/personal_information/device_information/camera_information.json/devices_camera/string_map_data/Versie gezichtstracker/value",
-  "top5": [
-   2,
-   10,
-   4,
-   3,
-   5
-  ]
- },
- {
-  "id": "instagram_86",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "instagram_takeout_dutch/apps_and_websites_off_of_instagram/apps_and_websites/your_activity_off_meta_technologies_settings.json/media",
-  "top5": [
-   3,
-   6,
+   "6a",
+   "6b",
    1,
    2,
    4
   ]
  },
  {
-  "id": "instagram_87",
+  "id": "instagram_58",
   "part": 1,
   "platform": "Instagram",
-  "path": "meta-2025-Dec-05-01-59-38/instagram-this_dutch_home-2025-12-05-ePQDb50C/personal_information/device_information/camera_information.json/devices_camera/title",
+  "path": "personal_information/personal_information/note_interactions.json/profile_note_interactions/string_map_data/Ãltima visualizaciÃ³n de notas/value",
   "top5": [
+   4,
+   "6b",
+   1,
+   2,
+   "6a"
+  ]
+ },
+ {
+  "id": "facebook_59",
+  "part": 1,
+  "platform": "Facebook",
+  "path": "preferences/preferences/your_sleep_mode_schedule.json/label_values/value",
+  "top5": [
+   "6a",
+   "6b",
+   1,
+   2,
+   4
+  ]
+ },
+ {
+  "id": "facebook_60",
+  "part": 1,
+  "platform": "Facebook",
+  "path": "apps_and_websites_off_of_facebook/your_activity_off_meta_technologies.json/label_values/vec",
+  "top5": [
+   4,
+   8,
+   3,
+   "11a",
+   2
+  ]
+ },
+ {
+  "id": "tiktok_61",
+  "part": 1,
+  "platform": "TikTok",
+  "path": "Your Activity/Watch History/VideoList/Date",
+  "top5": [
+   "11a",
+   4,
+   8,
+   15,
+   14
+  ]
+ },
+ {
+  "id": "instagram_62",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "preferences/preferences/dark_mode_settings.json/fbid",
+  "top5": [
+   5,
+   "6a",
+   1,
+   2,
+   3
+  ]
+ },
+ {
+  "id": "instagram_63",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "personal_information/other_personal_information/emails_we_sent_you.json/title",
+  "top5": [
+   13,
+   14,
+   "11a",
+   4,
+   "6b"
+  ]
+ },
+ {
+  "id": "facebook_64",
+  "part": 1,
+  "platform": "Facebook",
+  "path": "security_and_login_information/your_facebook_activity_history.json/last_activity_v2/last_activity_time/Facebook Messenger voor BlackBerry/activity_by_day",
+  "top5": [
+   1,
    2,
    4,
-   10,
+   "11a",
+   15
+  ]
+ },
+ {
+  "id": "facebook_65",
+  "part": 1,
+  "platform": "Facebook",
+  "path": "apps_and_websites_off_of_facebook/connected_apps_and_websites.json/installed_apps_v2/category",
+  "top5": [
+   3,
+   "6a",
+   7,
+   8,
+   1
+  ]
+ },
+ {
+  "id": "instagram_66",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "user_data_tiktok.json/Post/Posts/VideoList/Sound",
+  "top5": [
+   14,
+   "16a",
+   "11a",
+   8,
+   9
+  ]
+ },
+ {
+  "id": "x_67",
+  "part": 1,
+  "platform": "X",
+  "path": "data/direct-messages-group.js/dmConversation/messages/messageCreate/urls/url",
+  "top5": [
+   13,
+   14,
+   "16b",
+   "11b",
+   9
+  ]
+ },
+ {
+  "id": "instagram_68",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "your_instagram_activity/messages/ai_conversations.json/label_values/value",
+  "top5": [
+   15,
+   13,
+   "16b",
+   14,
+   "11a"
+  ]
+ },
+ {
+  "id": "x_69",
+  "part": 1,
+  "platform": "X",
+  "path": "data/direct-messages.js/dmConversation/messages/welcomeMessageCreate/id",
+  "top5": [
+   13,
+   14,
+   "16b",
+   15,
+   1
+  ]
+ },
+ {
+  "id": "facebook_70",
+  "part": 1,
+  "platform": "Facebook",
+  "path": "your_facebook_activity/other_activity/previous_information_transfer_activity.json/media",
+  "top5": [
+   14,
+   "11b",
+   "16b",
+   13,
+   8
+  ]
+ },
+ {
+  "id": "x_71",
+  "part": 1,
+  "platform": "X",
+  "path": "data/personalization.js/p13nData/interests/audienceAndAdvertisers/numAudiences",
+  "top5": [
+   4,
+   8,
+   "6b",
+   2,
+   1
+  ]
+ },
+ {
+  "id": "instagram_72",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "preferences/preferences/language_and_locale.json/language_and_locale_v2/children/name",
+  "top5": [
+   "6a",
+   "6b",
    1,
-   6
+   2,
+   10
+  ]
+ },
+ {
+  "id": "instagram_73",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "your_facebook_activity/fundraisers/fundraiser_posts_you_likely_viewed.json/fbid",
+  "top5": [
+   "11a",
+   "11b",
+   4,
+   8,
+   15
+  ]
+ },
+ {
+  "id": "instagram_74",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "security_and_login_information/two-factor_authentication.json/label_values/label",
+  "top5": [
+   "6a",
+   1,
+   3,
+   4,
+   5
+  ]
+ },
+ {
+  "id": "instagram_75",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "security_and_login_information/login_and_profile_creation/last_known_location.json/account_history_imprecise_last_known_location/string_map_data/Precise Latitude/timestamp",
+  "top5": [
+   10,
+   2,
+   1,
+   "6a",
+   4
+  ]
+ },
+ {
+  "id": "instagram_76",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "user_data_tiktok.json/Your Activity/Most Recent Location Data/LocationData/LastRegion",
+  "top5": [
+   10,
+   2,
+   "6b",
+   1,
+   4
+  ]
+ },
+ {
+  "id": "instagram_77",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "preferences/preferences/your_facebook_story_preferences.json/label_values/value",
+  "top5": [
+   "6a",
+   "6b",
+   4,
+   1,
+   2
+  ]
+ },
+ {
+  "id": "x_78",
+  "part": 1,
+  "platform": "X",
+  "path": "data/tweets.js/tweet/entities/user_mentions/id",
+  "top5": [
+   9,
+   14,
+   "11b",
+   7,
+   "6b"
+  ]
+ },
+ {
+  "id": "facebook_79",
+  "part": 1,
+  "platform": "Facebook",
+  "path": "your_facebook_activity/posts/content_sharing_links_you_have_created.json/label_values/label",
+  "top5": [
+   14,
+   "16b",
+   8,
+   4,
+   "6b"
+  ]
+ },
+ {
+  "id": "x_80",
+  "part": 1,
+  "platform": "X",
+  "path": "data/ad-online-conversions-attributed.js/ad/adsUserData/attributedOnlineConversions/conversions/conversionUrl",
+  "top5": [
+   "11a",
+   4,
+   8,
+   3,
+   1
+  ]
+ },
+ {
+  "id": "x_81",
+  "part": 1,
+  "platform": "X",
+  "path": "data/direct-messages.js/dmConversation/messages/welcomeMessageCreate/senderId",
+  "top5": [
+   13,
+   14,
+   "16b",
+   "11b",
+   9
+  ]
+ },
+ {
+  "id": "facebook_82",
+  "part": 1,
+  "platform": "Facebook",
+  "path": "logged_information/interactions/survey_responses.json/ace_survey_responses_v2/questionnaire_data_multi_select/communication",
+  "top5": [
+   "6b",
+   "6a",
+   3,
+   1,
+   2
+  ]
+ },
+ {
+  "id": "facebook_83",
+  "part": 1,
+  "platform": "Facebook",
+  "path": "preferences/preferences/your_fundraiser_settings.json/label_values/label",
+  "top5": [
+   "6a",
+   "6b",
+   3,
+   8,
+   1
+  ]
+ },
+ {
+  "id": "instagram_84",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "your_facebook_activity/other_activity/your_mentions_settings.json/timestamp",
+  "top5": [
+   "6a",
+   4,
+   "6b",
+   1,
+   2
+  ]
+ },
+ {
+  "id": "instagram_85",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "personal_information/personal_information/instagram_profile_information.json/profile_account_insights/string_map_data/Ãltimo inicio de sesiÃ³n/value",
+  "top5": [
+   1,
+   2,
+   5,
+   3,
+   4
+  ]
+ },
+ {
+  "id": "instagram_86",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "personal_information/personal_information/note_interactions.json/profile_note_interactions/media_list_data",
+  "top5": [
+   8,
+   "11b",
+   7,
+   3,
+   1
+  ]
+ },
+ {
+  "id": "facebook_87",
+  "part": 1,
+  "platform": "Facebook",
+  "path": "preferences/preferences/consent_for_combining_facebook_and_messenger_data.json/label_values/value",
+  "top5": [
+   "6a",
+   3,
+   "6b",
+   1,
+   4
   ]
  },
  {
   "id": "instagram_88",
   "part": 1,
   "platform": "Instagram",
-  "path": "logged_information/past_instagram_insights/posts.json/organic_insights_posts/string_map_data/Nuevos seguidores/timestamp",
+  "path": "ads_information/ad_preferences.json/label_values/dict/dict/value",
   "top5": [
    4,
-   7,
    8,
-   11,
+   "11a",
+   3,
    1
   ]
  },
@@ -1356,635 +1364,629 @@ const ITEMS = [
   "id": "instagram_89",
   "part": 1,
   "platform": "Instagram",
-  "path": "logged_information/past_instagram_insights/posts.json/organic_insights_posts/string_map_data/Me gusta/value",
+  "path": "connections/contacts/synced_contacts.json/contacts_contact_info/string_map_data/First Name/value",
   "top5": [
-   4,
-   11,
-   8,
-   1,
-   2
-  ]
- },
- {
-  "id": "instagram_90",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "ads_information/subscription_for_no_ads.json/fbid",
-  "top5": [
-   6,
-   4,
-   1,
-   8,
-   2
-  ]
- },
- {
-  "id": "instagram_91",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "meta-2025-Dec-05-01-59-38/instagram-this_dutch_home-2025-12-05-ePQDb50C/personal_information/autofill_information/autofill_information.json/ig_autofill_data/family_name",
-  "top5": [
-   5,
-   6,
-   1,
-   2,
-   3
-  ]
- },
- {
-  "id": "instagram_92",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "personal_information/device_information/devices.json/devices_devices/string_map_data/Agente de usuario/value",
-  "top5": [
-   2,
-   1,
+   7,
+   "6b",
    4,
    3,
-   10
+   2
+  ]
+ },
+ {
+  "id": "x_90",
+  "part": 1,
+  "platform": "X",
+  "path": "data/direct-message-group-headers.js",
+  "top5": [
+   13,
+   14,
+   3,
+   1,
+   2
+  ]
+ },
+ {
+  "id": "x_91",
+  "part": 1,
+  "platform": "X",
+  "path": "data/tweets.js/tweet/extended_entities/media/type",
+  "top5": [
+   14,
+   "16a",
+   9,
+   8,
+   "11a"
+  ]
+ },
+ {
+  "id": "tiktok_92",
+  "part": 1,
+  "platform": "TikTok",
+  "path": "Post/Posts/VideoList/Likes",
+  "top5": [
+   8,
+   "11b",
+   "11a",
+   "16b",
+   7
   ]
  },
  {
   "id": "instagram_93",
   "part": 1,
   "platform": "Instagram",
-  "path": "your_instagram_activity/threads/threads_viewed.json/text_post_app_text_post_app_posts_seen/string_map_data/Tijd/href",
-  "top5": [
-   11,
-   8,
-   4,
-   2,
-   1
-  ]
- },
- {
-  "id": "instagram_94",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "logged_information/past_instagram_insights/content_interactions.json/organic_insights_interactions/string_map_data/Me gusta en publicaciones/href",
-  "top5": [
-   8,
-   11,
-   7,
-   3,
-   1
-  ]
- },
- {
-  "id": "instagram_95",
-  "part": 1,
-  "platform": "Instagram",
-  "path": "ig/logged_information/recent_searches/word_or_phrase_searches.json/searches_keyword/title",
+  "path": "logged_information/search/your_search_history.json/searches_v2/data/text",
   "top5": [
    15,
-   11,
+   "11a",
    8,
-   4,
-   1
+   1,
+   2
+  ]
+ },
+ {
+  "id": "facebook_94",
+  "part": 1,
+  "platform": "Facebook",
+  "path": "preferences/preferences/your_camera_roll_controls.json/fbid",
+  "top5": [
+   5,
+   "6a",
+   1,
+   2,
+   3
+  ]
+ },
+ {
+  "id": "facebook_95",
+  "part": 1,
+  "platform": "Facebook",
+  "path": "logged_information/interactions/groups_you've_visited.json/label_values/label",
+  "top5": [
+   8,
+   "11b",
+   7,
+   3,
+   15
   ]
  },
  {
   "id": "instagram_96",
   "part": 1,
   "platform": "Instagram",
-  "path": "security_and_login_information/login_and_profile_creation/signup_details.json/account_history_registration_info/string_map_data/NÃºmero de telÃ©fono/timestamp",
+  "path": "connections/followers_and_following/restricted_profiles.json/relationships_restricted_users/title",
   "top5": [
-   5,
-   1,
-   4,
-   6,
-   3
+   7,
+   8,
+   "6a",
+   3,
+   1
   ]
  },
  {
   "id": "instagram_97",
   "part": 1,
   "platform": "Instagram",
-  "path": "ig/personal_information/autofill_information/autofill_information.json/ig_autofill_data/tel_local_suffix",
+  "path": "logged_information/past_instagram_insights/content_interactions.json/organic_insights_interactions/string_map_data/Interacciones con vÃ­deos en directo (Delta)/timestamp",
   "top5": [
-   6,
-   5,
    4,
    1,
-   2
+   2,
+   3,
+   5
   ]
  },
  {
   "id": "instagram_98",
   "part": 1,
   "platform": "Instagram",
-  "path": "preferences/settings/consents.json/label_values/value",
+  "path": "preferences/preferences/your_facebook_story_preferences.json/media",
   "top5": [
-   6,
+   "6a",
    3,
+   "6b",
    1,
-   2,
-   4
+   2
   ]
  },
  {
-  "id": "instagram_99",
+  "id": "facebook_99",
+  "part": 1,
+  "platform": "Facebook",
+  "path": "your_facebook_activity/comments_and_reactions/likes_and_reactions.json/fbid",
+  "top5": [
+   8,
+   "11b",
+   "11a",
+   15,
+   3
+  ]
+ },
+ {
+  "id": "instagram_100",
   "part": 1,
   "platform": "Instagram",
-  "path": "meta-2025-Dec-05-01-59-38/instagram-this_dutch_home-2025-12-05-ePQDb50C/your_instagram_activity/saved/saved_posts.json/saved_saved_media/title",
+  "path": "logged_information/other_logged_information/detected_hardware.json/media",
   "top5": [
-   8,
-   7,
-   11,
-   3,
-   1
-  ]
- },
- {
-  "id": "tiktok_100",
-  "part": 1,
-  "platform": "TikTok",
-  "path": "Profile And Settings/Profile Info/ProfileMap/lemon8Link",
-  "top5": [
-   6,
-   5,
-   12,
-   7,
-   8
-  ]
- },
- {
-  "id": "tiktok_101",
-  "part": 1,
-  "platform": "TikTok",
-  "path": "Video/Videos/VideoList/AllowComments",
-  "top5": [
-   6,
-   14,
-   4,
-   7,
-   8
-  ]
- },
- {
-  "id": "tiktok_102",
-  "part": 1,
-  "platform": "TikTok",
-  "path": "Profile And Settings/Following/Following/UserName",
-  "top5": [
-   7,
-   8,
-   4,
-   11,
-   6
-  ]
- },
- {
-  "id": "tiktok_103",
-  "part": 1,
-  "platform": "TikTok",
-  "path": "Profile And Settings/Settings/SettingsMap/Push Notification/Desktop notification",
-  "top5": [
-   6,
-   1,
    2,
-   3,
-   4
+   1,
+   4,
+   "6a",
+   10
+  ]
+ },
+ {
+  "id": "instagram_101",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "personal_information/personal_information/personal_information.json/profile_user/string_map_data/Cuenta privada/timestamp",
+  "top5": [
+   "6a",
+   5,
+   "6b",
+   1,
+   2
+  ]
+ },
+ {
+  "id": "facebook_102",
+  "part": 1,
+  "platform": "Facebook",
+  "path": "your_facebook_activity/comments_and_reactions/audio_comment_tooltip_views.json/fbid",
+  "top5": [
+   "11a",
+   "11b",
+   15,
+   8,
+   3
+  ]
+ },
+ {
+  "id": "instagram_103",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "your_instagram_activity/avatars_store/avatar_items.json/ig_avatar_marketplace_avatar_items/type",
+  "top5": [
+   "16a",
+   "16b",
+   8,
+   "6b",
+   3
   ]
  },
  {
   "id": "tiktok_104",
   "part": 1,
   "platform": "TikTok",
-  "path": "Your Activity/Instant Form Ads Responses/ResponsesList/First name",
+  "path": "Your Activity/Favorite Comment/FavoriteCommentList",
   "top5": [
-   12,
-   5,
-   6,
-   7,
-   8
+   8,
+   "11b",
+   4,
+   15,
+   14
   ]
  },
  {
-  "id": "tiktok_105",
+  "id": "facebook_105",
   "part": 1,
-  "platform": "TikTok",
-  "path": "Comment/Comments/CommentsList",
-  "top5": [
-   14,
-   13,
-   8,
-   9,
-   4
-  ]
+  "platform": "Facebook",
+  "path": "your_facebook_activity/messages/messenger_contacts_you've_blocked.json/messenger_contacts_blocked_v2/entries/timestamp",
+  "top5": []
  },
  {
   "id": "tiktok_106",
   "part": 1,
   "platform": "TikTok",
-  "path": "Your Activity/Follower/IsFastLane",
+  "path": "Your Activity/Off TikTok Activity/OffTikTokActivityDataList/Source",
   "top5": [
-   7,
-   8,
    4,
-   11,
-   3
+   3,
+   2,
+   "11a",
+   "16a"
   ]
  },
  {
-  "id": "tiktok_107",
+  "id": "instagram_107",
   "part": 1,
-  "platform": "TikTok",
-  "path": "Activity/Like List/App",
+  "platform": "Instagram",
+  "path": "personal_information/personal_information/personal_information.json/profile_user/string_map_data/Nombre de usuario/href",
   "top5": [
-   8,
-   11,
+   5,
+   "6b",
+   1,
    7,
-   3,
-   4
-  ]
- },
- {
-  "id": "tiktok_108",
-  "part": 1,
-  "platform": "TikTok",
-  "path": "TikTok Shop/Product Reviews/ProductReviewHistories/review",
-  "top5": [
-   14,
-   8,
-   15,
-   11,
-   3
-  ]
- },
- {
-  "id": "tiktok_109",
-  "part": 1,
-  "platform": "TikTok",
-  "path": "Your Activity/Share History/ShareHistoryList/Method",
-  "top5": [
-   14,
-   8,
-   3,
-   11,
-   15
-  ]
- },
- {
-  "id": "tiktok_110",
-  "part": 1,
-  "platform": "TikTok",
-  "path": "Video/RecentlyDeletedPosts/PostList/Location",
-  "top5": [
-   9,
-   10,
-   14,
-   11,
    8
   ]
  },
  {
-  "id": "tiktok_111",
+  "id": "instagram_108",
   "part": 1,
-  "platform": "TikTok",
-  "path": "Profile And Settings/Autofill/Email",
+  "platform": "Instagram",
+  "path": "preferences/settings/comments_allowed_from.json/settings_allow_comments_from/string_map_data/Comments Allowed From/href",
   "top5": [
-   5,
-   6,
+   "6a",
+   "6b",
    1,
-   4,
-   11
+   2,
+   7
   ]
  },
  {
-  "id": "tiktok_112",
+  "id": "facebook_109",
   "part": 1,
-  "platform": "TikTok",
-  "path": "Profile And Settings/Settings/SettingsMap/Who Can Stitch with your videos",
+  "platform": "Facebook",
+  "path": "preferences/preferences/video.json/watch_videos_v2/action_time",
   "top5": [
-   6,
+   4,
+   "11a",
+   "6a",
+   1,
+   2
+  ]
+ },
+ {
+  "id": "facebook_110",
+  "part": 1,
+  "platform": "Facebook",
+  "path": "your_facebook_activity/saved_items_and_collections/your_saved_items.json/saves_v2/attachments/data/media/description",
+  "top5": [
+   "11b",
+   "11a",
+   8,
+   9,
+   "16a"
+  ]
+ },
+ {
+  "id": "x_111",
+  "part": 1,
+  "platform": "X",
+  "path": "data/account.js/account/accountId",
+  "top5": [
    5,
    1,
    2,
+   "6b",
    4
+  ]
+ },
+ {
+  "id": "instagram_112",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "personal_information/personal_information/personal_information.json/profile_user/media_map_data/Profile photo/cross_post_source/source_app",
+  "top5": [
+   "6b",
+   5,
+   "6a",
+   3,
+   1
   ]
  },
  {
   "id": "tiktok_113",
   "part": 1,
   "platform": "TikTok",
-  "path": "Profile And Settings/Following/IsFastLane",
+  "path": "Video/Videos/VideoList/Location",
   "top5": [
-   6,
-   7,
-   8,
-   1,
-   2
+   9,
+   10,
+   "6b",
+   "11a",
+   4
   ]
  },
  {
   "id": "tiktok_114",
   "part": 1,
   "platform": "TikTok",
-  "path": "Comment/Comments/CommentsList/url",
+  "path": "TikTok Shop/Product Reviews/ProductReviewHistories/variation_name",
   "top5": [
    14,
-   9,
    8,
-   7,
-   3
-  ]
- },
- {
-  "id": "tiktok_115",
-  "part": 1,
-  "platform": "TikTok",
-  "path": "Ads and data/Off TikTok Activity/OffTikTokActivityDataList/Source",
-  "top5": [
-   3,
-   4,
-   11,
-   8,
-   1
-  ]
- },
- {
-  "id": "tiktok_116",
-  "part": 1,
-  "platform": "TikTok",
-  "path": "TikTok Shop/Shopping Cart List/ShoppingCart/ShopName",
-  "top5": [
-   8,
-   6,
-   4,
-   11,
+   "16a",
+   "11a",
    15
   ]
  },
  {
-  "id": "tiktok_117",
+  "id": "instagram_115",
   "part": 1,
-  "platform": "TikTok",
-  "path": "TikTok Shop/Vouchers/Vouchers/Status",
+  "platform": "Instagram",
+  "path": "preferences/preferences/login_alerts_settings.json/label_values/value",
   "top5": [
-   6,
-   4,
-   11,
-   8,
+   "6a",
+   1,
+   2,
+   3,
    5
   ]
  },
  {
-  "id": "tiktok_118",
+  "id": "instagram_116",
   "part": 1,
-  "platform": "TikTok",
-  "path": "App Settings/Settings/SettingsMap/App Language",
+  "platform": "Instagram",
+  "path": "personal_information/personal_information/instagram_friend_map.json/profile_friend_map/string_map_data/Solicitudes enviadas/value",
   "top5": [
-   6,
-   5,
-   1,
-   2,
-   3
-  ]
- },
- {
-  "id": "tiktok_119",
-  "part": 1,
-  "platform": "TikTok",
-  "path": "TikTok Shop/Saved Address Information/SavedAddress/receiver_name",
-  "top5": [
-   6,
-   5,
-   1,
-   4,
-   10
-  ]
- },
- {
-  "id": "tiktok_120",
-  "part": 1,
-  "platform": "TikTok",
-  "path": "Profile And Settings/Settings/SettingsMap/Allow DownLoad",
-  "top5": [
-   6,
-   1,
-   5,
-   4,
-   2
-  ]
- },
- {
-  "id": "tiktok_121",
-  "part": 1,
-  "platform": "TikTok",
-  "path": "Your Activity/Instant Form Ads Responses/ResponsesList/Gender",
-  "top5": [
-   6,
-   5,
-   8,
-   7,
-   9
-  ]
- },
- {
-  "id": "tiktok_122",
-  "part": 1,
-  "platform": "TikTok",
-  "path": "Tiktok Live/Go Live Settings/SettingsMap/Show your username and gift information in features with ranking lists",
-  "top5": [
-   6,
-   5,
    7,
    8,
+   4,
+   "6a",
    1
   ]
  },
  {
-  "id": "tiktok_123",
+  "id": "facebook_117",
   "part": 1,
-  "platform": "TikTok",
-  "path": "Likes and Favorites/Like List/ItemFavoriteList/date",
+  "platform": "Facebook",
+  "path": "your_facebook_activity/fundraisers/your_fundraiser_settings.json/label_values/dict",
+  "top5": [
+   "6a",
+   "6b",
+   8,
+   3,
+   1
+  ]
+ },
+ {
+  "id": "instagram_118",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "your_instagram_activity/reports/bug_reports.json/reports_bug_reports/string_map_data/Bug Description/value",
+  "top5": [
+   "16b",
+   15,
+   "16a",
+   14,
+   12
+  ]
+ },
+ {
+  "id": "facebook_119",
+  "part": 1,
+  "platform": "Facebook",
+  "path": "security_and_login_information/account_activity.json/account_activity_v2/timestamp",
+  "top5": [
+   1,
+   2,
+   4,
+   "6a",
+   15
+  ]
+ },
+ {
+  "id": "instagram_120",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "logged_information/past_instagram_insights/profiles_reached.json/organic_insights_reach/string_map_data/Profielbezoeken/timestamp",
+  "top5": [
+   4,
+   "11a",
+   8,
+   7,
+   1
+  ]
+ },
+ {
+  "id": "instagram_121",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "your_instagram_activity/subscriptions/reels.json/subscriptions_reels/string_map_data/External URL/value",
   "top5": [
    8,
-   11,
+   3,
+   "6b",
+   7,
+   4
+  ]
+ },
+ {
+  "id": "facebook_122",
+  "part": 1,
+  "platform": "Facebook",
+  "path": "personal_information/facebook_accounts_center/you_account_password.json/fbid",
+  "top5": [
+   5,
+   1,
+   2,
+   4,
+   "6a"
+  ]
+ },
+ {
+  "id": "instagram_123",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "personal_information/personal_information/instagram_profile_information.json/profile_account_insights/string_map_data/Tijd van laatste verhaal/value",
+  "top5": [
    4,
    1,
-   7
+   2,
+   "6b",
+   "11a"
   ]
  },
  {
   "id": "tiktok_124",
   "part": 1,
   "platform": "TikTok",
-  "path": "App Settings/Settings/SettingsMap/Who Can Post Comments",
+  "path": "Your Activity/Share History/ShareHistoryList/Method",
   "top5": [
-   6,
-   5,
-   1,
-   2,
-   4
+   14,
+   "16a",
+   "11b",
+   8,
+   15
   ]
  },
  {
   "id": "tiktok_125",
   "part": 1,
   "platform": "TikTok",
-  "path": "Direct Message/Direct Messages/ChatHistory/Chat History with $USERNAME:/Date",
+  "path": "Tiktok Live/Go Live Settings/SettingsMap/Allow viewers to send you gifts during your LIVE",
   "top5": [
-   13,
-   14,
-   15,
+   "6a",
+   "6b",
+   3,
    1,
    2
   ]
  },
  {
-  "id": "tiktok_126",
+  "id": "x_126",
   "part": 1,
-  "platform": "TikTok",
-  "path": "Activity/Follower List/FansList/UserName",
+  "platform": "X",
+  "path": "data/ad-online-conversions-attributed.js/ad/adsUserData/attributedOnlineConversions/conversions/conversionValue",
   "top5": [
-   7,
-   8,
-   3,
-   1,
-   6
-  ]
- },
- {
-  "id": "tiktok_127",
-  "part": 1,
-  "platform": "TikTok",
-  "path": "TikTok Live/Go Live Settings/SettingsMap/Allow viewers to request to go LIVE with you",
-  "top5": [
-   6,
-   7,
-   8,
-   1,
-   2
-  ]
- },
- {
-  "id": "tiktok_128",
-  "part": 1,
-  "platform": "TikTok",
-  "path": "Profile/Profile Info/App",
-  "top5": [
-   2,
-   1,
-   3,
-   6,
-   5
-  ]
- },
- {
-  "id": "tiktok_129",
-  "part": 1,
-  "platform": "TikTok",
-  "path": "Activity/Login History/LoginHistoryList/NetworkType",
-  "top5": [
-   2,
-   1,
    4,
-   10,
-   11
-  ]
- },
- {
-  "id": "tiktok_130",
-  "part": 1,
-  "platform": "TikTok",
-  "path": "TikTok Shop/Order History/OrderHistories/$NUMBER/order_status",
-  "top5": [
-   6,
-   5,
-   11,
-   7,
-   8
-  ]
- },
- {
-  "id": "tiktok_131",
-  "part": 1,
-  "platform": "TikTok",
-  "path": "TikTok Live/Watch Live Settings/WatchLiveSettingsMap/app",
-  "top5": [
-   6,
-   1,
-   2,
-   4,
-   3
-  ]
- },
- {
-  "id": "tiktok_132",
-  "part": 1,
-  "platform": "TikTok",
-  "path": "Likes and Favorites/Favorite Effects/FavoriteEffectsList/EffectLink",
-  "top5": [
    8,
-   11,
-   7,
-   3,
-   15
-  ]
- },
- {
-  "id": "tiktok_133",
-  "part": 1,
-  "platform": "TikTok",
-  "path": "TikTok Shop/Order History/OrderHistories/$NUMBER/order_number",
-  "top5": [
-   8,
-   11,
-   4,
+   "11a",
    3,
    1
   ]
  },
  {
-  "id": "tiktok_134",
+  "id": "instagram_127",
   "part": 1,
-  "platform": "TikTok",
-  "path": "Post/Posts/VideoList/CoverImage",
+  "platform": "Instagram",
+  "path": "logged_information/location/your_privacy_jurisdiction.json/label_values/value",
   "top5": [
-   14,
-   12,
-   13,
-   15,
-   11
+   "6a",
+   "6b",
+   10,
+   5,
+   1
   ]
  },
  {
-  "id": "tiktok_135",
+  "id": "instagram_128",
   "part": 1,
-  "platform": "TikTok",
-  "path": "TikTok Shop/Saved Address Information/SavedAddress/adress_info",
+  "platform": "Instagram",
+  "path": "security_and_login_information/login_and_profile_creation/profile_status_changes.json/account_history_account_active_status_changes/string_map_data/Activeringstype/timestamp",
   "top5": [
-   6,
+   1,
+   2,
+   4,
+   "6a",
+   5
+  ]
+ },
+ {
+  "id": "x_129",
+  "part": 1,
+  "platform": "X",
+  "path": "data/personalization.js/p13nData/inferredAgeInfo/birthDate",
+  "top5": [
+   4,
    5,
+   "6b",
+   2,
+   1
+  ]
+ },
+ {
+  "id": "facebook_130",
+  "part": 1,
+  "platform": "Facebook",
+  "path": "your_facebook_activity/saved_items_and_collections/your_saved_items.json/saves_v2/attachments/data/external_context/name",
+  "top5": [
+   8,
+   "16a",
+   "6b",
+   3,
+   "11b"
+  ]
+ },
+ {
+  "id": "facebook_131",
+  "part": 1,
+  "platform": "Facebook",
+  "path": "preferences/preferences/consent_for_combining_facebook_and_messenger_data.json/fbid",
+  "top5": [
+   "6a",
+   3,
+   5,
+   1,
+   4
+  ]
+ },
+ {
+  "id": "facebook_132",
+  "part": 1,
+  "platform": "Facebook",
+  "path": "personal_information/other_personal_information/your_business_manager_contact_preferences.json/timestamp",
+  "top5": [
+   "6a",
+   "6b",
+   5,
+   1,
+   2
+  ]
+ },
+ {
+  "id": "x_133",
+  "part": 1,
+  "platform": "X",
+  "path": "data/tweets.js/tweet/entities/media/sizes/medium/resize",
+  "top5": [
+   14,
+   "16a",
+   "11b",
+   "11a",
+   15
+  ]
+ },
+ {
+  "id": "x_134",
+  "part": 1,
+  "platform": "X",
+  "path": "data/tweets.js",
+  "top5": [
+   14,
+   "16b",
+   "11b",
+   15,
+   1
+  ]
+ },
+ {
+  "id": "facebook_135",
+  "part": 1,
+  "platform": "Facebook",
+  "path": "preferences/preferences/reels_notifications_you_unsubscribed_from.json/media",
+  "top5": [
+   "6a",
+   "6b",
    1,
    2,
    4
   ]
  },
  {
-  "id": "tiktok_136",
+  "id": "x_136",
   "part": 1,
-  "platform": "TikTok",
-  "path": "Profile And Settings/Profile Info/ProfileMap/bioDescription",
+  "platform": "X",
+  "path": "data/tweet-headers.js",
   "top5": [
-   12,
-   6,
-   5,
+   "16a",
    14,
-   9
+   "11a",
+   9,
+   4
   ]
  },
  {
   "id": "tiktok_137",
   "part": 1,
   "platform": "TikTok",
-  "path": "Profile And Settings/Following/Following/Date",
+  "path": "Profile And Settings/Profile Info/ProfileMap/followingCount",
   "top5": [
    7,
-   8,
-   6,
+   5,
+   "6b",
    4,
    1
   ]
@@ -1993,142 +1995,142 @@ const ITEMS = [
   "id": "tiktok_138",
   "part": 1,
   "platform": "TikTok",
-  "path": "TikTok Shop/Order History/OrderHistories/$NUMBER/order_date",
-  "top5": [
-   6,
-   4,
-   1,
-   2,
-   11
-  ]
- },
- {
-  "id": "tiktok_139",
-  "part": 1,
-  "platform": "TikTok",
-  "path": "Post/Posts/VideoList/Likes",
+  "path": "Poi Review/POI Review/ReviewsList/Likes",
   "top5": [
    8,
-   11,
-   4,
-   7,
-   14
+   "11b",
+   "11a",
+   15,
+   3
   ]
  },
  {
-  "id": "tiktok_140",
+  "id": "facebook_139",
   "part": 1,
-  "platform": "TikTok",
-  "path": "Activity/Status/Status List/IDFV",
+  "platform": "Facebook",
+  "path": "your_facebook_activity/facebook_marketplace/your_notification_status.json/label_values/value",
+  "top5": [
+   "6a",
+   8,
+   4,
+   1,
+   2
+  ]
+ },
+ {
+  "id": "x_140",
+  "part": 1,
+  "platform": "X",
+  "path": "data/ni-devices.js/niDeviceResponse/pushDevice/createdDate",
   "top5": [
    2,
    1,
-   4,
+   "6a",
    3,
-   10
-  ]
- },
- {
-  "id": "tiktok_141",
-  "part": 1,
-  "platform": "TikTok",
-  "path": "Profile And Settings/Off TikTok Activity/OffTikTokActivityDataList/Event",
-  "top5": [
-   6,
-   8,
-   3,
-   1,
    4
   ]
  },
  {
-  "id": "tiktok_142",
+  "id": "instagram_141",
   "part": 1,
-  "platform": "TikTok",
-  "path": "Your Activity/Following/Following",
+  "platform": "Instagram",
+  "path": "preferences/settings/filtered_keywords_for_posts.json/settings_filtered_keywords_for_posts/title",
   "top5": [
-   7,
-   8,
-   4,
-   11,
-   6
-  ]
- },
- {
-  "id": "tiktok_143",
-  "part": 1,
-  "platform": "TikTok",
-  "path": "App Settings/Settings/SettingsMap/Who Can Stitch with your videos",
-  "top5": [
-   6,
-   8,
+   "6a",
+   "6b",
    5,
-   7,
-   3
-  ]
- },
- {
-  "id": "tiktok_144",
-  "part": 1,
-  "platform": "TikTok",
-  "path": "Profile/Autofill/Country",
-  "top5": [
-   5,
-   6,
-   2,
-   3,
-   1
-  ]
- },
- {
-  "id": "tiktok_145",
-  "part": 1,
-  "platform": "TikTok",
-  "path": "Your Activity/Most Recent Location Data/LocationData/LastRegion",
-  "top5": [
-   10,
-   2,
-   4,
    1,
+   2
+  ]
+ },
+ {
+  "id": "facebook_142",
+  "part": 1,
+  "platform": "Facebook",
+  "path": "ads_information/story_views_in_past_7_days.json/media",
+  "top5": [
+   4,
+   "11b",
+   "11a",
+   8,
+   2
+  ]
+ },
+ {
+  "id": "x_143",
+  "part": 1,
+  "platform": "X",
+  "path": "data/sso.js/singleSignOnMetaValues/createdAt",
+  "top5": [
+   1,
+   2,
+   4,
+   "6a",
    3
   ]
  },
  {
-  "id": "tiktok_146",
+  "id": "facebook_144",
   "part": 1,
-  "platform": "TikTok",
-  "path": "Comment/Comments/App",
+  "platform": "Facebook",
+  "path": "personal_information/profile_information/profile_information.json/profile_v2/previous_relationships/name",
   "top5": [
-   14,
-   13,
-   15,
-   8,
-   7
-  ]
- },
- {
-  "id": "tiktok_147",
-  "part": 1,
-  "platform": "TikTok",
-  "path": "Profile/Profile Information/ProfileMap/PlatformInfo/Description",
-  "top5": [
-   12,
-   6,
+   "6b",
+   7,
    5,
    8,
-   7
+   3
   ]
  },
  {
-  "id": "tiktok_148",
+  "id": "instagram_145",
   "part": 1,
-  "platform": "TikTok",
-  "path": "Activity/Share History/ShareHistoryList/Date",
+  "platform": "Instagram",
+  "path": "your_facebook_activity/groups/your_comments_in_groups.json/group_comments_v2/data/comment/author",
   "top5": [
-   8,
-   11,
+   9,
+   14,
    7,
+   8,
+   "16b"
+  ]
+ },
+ {
+  "id": "instagram_146",
+  "part": 1,
+  "platform": "Instagram",
+  "path": "ads_information/advertisers_you've_interacted_with.json/history_v2/action",
+  "top5": [
+   "11a",
+   8,
+   4,
+   "11b",
+   15
+  ]
+ },
+ {
+  "id": "facebook_147",
+  "part": 1,
+  "platform": "Facebook",
+  "path": "Takeout/Aplicación Home/HomeApp.json/Home App Data/unassigned_devices/supported_traits",
+  "top5": [
+   2,
+   1,
    3,
+   "16a",
+   4
+  ]
+ },
+ {
+  "id": "facebook_148",
+  "part": 1,
+  "platform": "Facebook",
+  "path": "preferences/preferences/video.json/watch_videos_v2/user_action",
+  "top5": [
+   "6a",
+   "11a",
+   "11b",
+   4,
    1
   ]
  },
@@ -2136,189 +2138,1379 @@ const ITEMS = [
   "id": "tiktok_149",
   "part": 1,
   "platform": "TikTok",
-  "path": "Activity/Hashtag/HashtagList/HashtagLink",
+  "path": "App Settings/Settings/SettingsMap/Private Account",
   "top5": [
-   9,
-   8,
-   11,
-   15,
-   3
+   "6a",
+   "6b",
+   1,
+   2,
+   4
   ]
  },
  {
   "id": "x_150",
   "part": 1,
   "platform": "X",
-  "path": "data/tweet-headers.js",
+  "path": "data/tweets.js/tweet/entities/user_mentions/indices",
   "top5": [
+   9,
    14,
-   11,
-   8,
-   4,
-   1
+   "11b",
+   15,
+   "16b"
   ]
  },
  {
-  "id": "x_151",
-  "part": 1,
-  "platform": "X",
-  "path": "data/mute.js",
+  "id": "tiktok_151",
+  "part": 2,
+  "platform": "TikTok",
+  "path": "Your Activity/Instant Form Ads Responses/ResponsesList/City",
   "top5": [
-   8,
-   6,
-   7,
-   11,
+   "6b",
+   10,
+   1,
+   3,
    4
   ]
  },
  {
-  "id": "x_152",
-  "part": 1,
-  "platform": "X",
-  "path": "data/message-event.js/messageEvent/senderId",
+  "id": "instagram_152",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "preferences/feed/snooze.json/label_values/timestamp_value",
   "top5": [
-   13,
-   14,
-   15,
+   "6a",
+   "6b",
    1,
+   3,
+   4
+  ]
+ },
+ {
+  "id": "instagram_153",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "logged_information/other_logged_information/detected_hardware.json/label_values/dict/value",
+  "top5": [
+   2,
+   1,
+   4,
+   "6a",
+   "16a"
+  ]
+ },
+ {
+  "id": "facebook_154",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "preferences/preferences/your_post_composer_settings.json/fbid",
+  "top5": [
+   5,
+   "6a",
+   1,
+   3,
    2
   ]
  },
  {
-  "id": "x_153",
-  "part": 1,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/adEngagements/files/globalName",
+  "id": "facebook_155",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "your_facebook_activity/facebook_gaming/instant_games_sessions.json/fbid",
   "top5": [
-   11,
-   8,
    4,
+   8,
    3,
-   1
+   "11a",
+   2
   ]
  },
  {
-  "id": "x_154",
-  "part": 1,
-  "platform": "X",
-  "path": "data/deleted-tweets.js/tweet/id_str",
+  "id": "instagram_156",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "personal_information/personal_information/profile_changes.json/profile_profile_change/string_map_data/Previous Value/href",
   "top5": [
-   14,
+   "6b",
+   5,
    1,
-   2,
-   3,
-   4
-  ]
- },
- {
-  "id": "x_155",
-  "part": 1,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/verifiedOrganization/files/fileName",
-  "top5": [
-   8,
-   7,
-   4,
-   6,
-   3
-  ]
- },
- {
-  "id": "x_156",
-  "part": 1,
-  "platform": "X",
-  "path": "data/tweets.js/tweet/in_reply_to_status_id_str",
-  "top5": [
-   9,
-   14,
-   8,
-   7,
+   "6a",
    4
   ]
  },
  {
   "id": "x_157",
-  "part": 1,
+  "part": 2,
   "platform": "X",
-  "path": "data/direct-messages.js/dmConversation/messages/welcomeMessageCreate/urls/display",
+  "path": "data/direct-messages.js/dmConversation/messages/welcomeMessageCreate/createdAt",
   "top5": [
    13,
-   3,
-   14,
+   "16a",
    15,
-   11
+   "11a",
+   14
   ]
  },
  {
-  "id": "x_158",
-  "part": 1,
-  "platform": "X",
-  "path": "data/deleted-tweets.js/tweet/favorite_count",
+  "id": "instagram_158",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "user_data_tiktok.json/Your Activity/Favorite Effects/FavoriteEffectsList/EffectLink",
   "top5": [
    8,
+   "6b",
+   3,
+   "11a",
+   15
+  ]
+ },
+ {
+  "id": "tiktok_159",
+  "part": 2,
+  "platform": "TikTok",
+  "path": "Profile And Settings/Settings/SettingsMap/App Language",
+  "top5": [
+   "6a",
+   2,
+   5,
+   "6b",
+   1
+  ]
+ },
+ {
+  "id": "tiktok_160",
+  "part": 2,
+  "platform": "TikTok",
+  "path": "Video/RecentlyDeletedPosts/PostList/DateDeleted",
+  "top5": [
+   "16a",
+   "16b",
+   14,
+   "11a",
+   8
+  ]
+ },
+ {
+  "id": "tiktok_161",
+  "part": 2,
+  "platform": "TikTok",
+  "path": "Your Activity/Status/Status List/Resolution",
+  "top5": [
+   14,
+   "16a",
+   "11b",
+   8,
+   15
+  ]
+ },
+ {
+  "id": "instagram_162",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "logged_information/past_instagram_insights/content_interactions.json/organic_insights_interactions/string_map_data/Story interactions delta/value",
+  "top5": [
    4,
-   11,
+   8,
+   "11a",
+   7,
+   2
+  ]
+ },
+ {
+  "id": "instagram_163",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "security_and_login_information/information_about_your_last_login.json/fbid",
+  "top5": [
+   1,
+   2,
+   4,
+   "6a",
+   3
+  ]
+ },
+ {
+  "id": "facebook_164",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "preferences/preferences/your_accessibility_settings.json/fbid",
+  "top5": [
+   5,
+   "6a",
+   1,
+   2,
+   3
+  ]
+ },
+ {
+  "id": "facebook_165",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "preferences/preferences/reels_preferences.json/label_values/vec",
+  "top5": [
+   "6a",
+   4,
+   8,
    1,
    2
   ]
  },
  {
-  "id": "x_159",
-  "part": 1,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/communityTweet/files/count",
+  "id": "instagram_166",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "preferences/preferences/your_accessibility_settings.json/media",
   "top5": [
+   "6a",
+   2,
+   1,
    4,
+   "16a"
+  ]
+ },
+ {
+  "id": "instagram_167",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "your_facebook_activity/facebook_payments/payment_history.json/payments_v2/preferred_currency",
+  "top5": [
+   "6a",
+   "6b",
+   5,
    8,
-   11,
-   7,
+   4
+  ]
+ },
+ {
+  "id": "x_168",
+  "part": 2,
+  "platform": "X",
+  "path": "data/product-set.js",
+  "top5": [
+   "16a",
+   8,
+   3,
+   "6b",
    1
   ]
  },
  {
-  "id": "x_160",
-  "part": 1,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/spacesMetadata/files/fileName",
+  "id": "instagram_169",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "your_instagram_activity/messages/message_requests/_liviiaaa_monikamarkowskamakeupartismakijazekursyindywidualnevictorgregoand11others_4227569090634479.json/messages/share/link",
   "top5": [
-   7,
+   13,
+   14,
+   "16b",
+   15,
+   "11a"
+  ]
+ },
+ {
+  "id": "tiktok_170",
+  "part": 2,
+  "platform": "TikTok",
+  "path": "Video/Videos/VideoList/AllowSharingToStory",
+  "top5": [
+   "6a",
+   "16a",
+   4,
+   "11a",
+   1
+  ]
+ },
+ {
+  "id": "x_171",
+  "part": 2,
+  "platform": "X",
+  "path": "data/direct-messages-group.js/dmConversation/messages/messageCreate/urls/display",
+  "top5": [
+   13,
+   14,
+   "16b",
+   "11a",
+   15
+  ]
+ },
+ {
+  "id": "instagram_172",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "security_and_login_information/login_and_profile_creation/signup_details.json/account_history_registration_info/string_map_data/E-mailadres/timestamp",
+  "top5": [
+   5,
+   1,
+   "6b",
+   2,
+   4
+  ]
+ },
+ {
+  "id": "x_173",
+  "part": 2,
+  "platform": "X",
+  "path": "data/saved-search.js",
+  "top5": [
+   15,
+   "16b",
+   "6b",
+   4,
+   1
+  ]
+ },
+ {
+  "id": "x_174",
+  "part": 2,
+  "platform": "X",
+  "path": "data/ni-devices.js/niDeviceResponse/pushDevice/deviceVersion",
+  "top5": [
+   2,
+   1,
+   3,
+   "6a",
+   4
+  ]
+ },
+ {
+  "id": "facebook_175",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "ads_information/advertisers_you've_interacted_with.json/label_values/value",
+  "top5": [
+   4,
    8,
-   6,
-   11,
+   "11a",
+   3,
+   1
+  ]
+ },
+ {
+  "id": "facebook_176",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "security_and_login_information/logins_and_logouts.json/account_accesses_v2/ip_address",
+  "top5": [
+   2,
+   1,
+   4,
+   10,
    3
   ]
  },
  {
-  "id": "x_161",
-  "part": 1,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/contact/files/count",
+  "id": "instagram_177",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "your_instagram_activity/threads/blocked_profiles.json/text_post_app_text_post_app_blocked_users/string_list_data/href",
   "top5": [
-   6,
+   7,
+   "6a",
+   4,
+   8,
+   1
+  ]
+ },
+ {
+  "id": "instagram_178",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "preferences/preferences/your_post_composer_settings.json/label_values/label",
+  "top5": [
+   "6a",
+   "6b",
    5,
+   8,
+   4
+  ]
+ },
+ {
+  "id": "facebook_179",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "personal_information/profile_information/profile_information.json/profile_v2/profile_category",
+  "top5": [
+   "6b",
+   5,
+   3,
+   7,
+   8
+  ]
+ },
+ {
+  "id": "facebook_180",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "your_facebook_activity/other_activity/your_content_visibility_notification_history.json/label_values/value",
+  "top5": [
+   13,
+   "11a",
+   15,
+   14,
+   8
+  ]
+ },
+ {
+  "id": "facebook_181",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "ads_information/other_categories_used_to_reach_you.json/bcts",
+  "top5": [
+   4,
+   8,
+   "11a",
+   3,
+   1
+  ]
+ },
+ {
+  "id": "facebook_182",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "personal_information/avatars/avatar_data.json/label_values/dict/dict/ent_field_name",
+  "top5": [
+   "6b",
+   5,
+   "6a",
+   "16a",
+   1
+  ]
+ },
+ {
+  "id": "x_183",
+  "part": 2,
+  "platform": "X",
+  "path": "data/deleted-tweets.js/tweet/entities/media/sizes/thumb/h",
+  "top5": [
+   "16a",
+   "16b",
+   "11a",
+   14,
+   7
+  ]
+ },
+ {
+  "id": "facebook_184",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "personal_information/worlds/world_progress.json/worlds_persistent_variables_v2/world_variable_name",
+  "top5": [
+   "16a",
+   "16b",
+   "6b",
+   "6a",
+   5
+  ]
+ },
+ {
+  "id": "x_185",
+  "part": 2,
+  "platform": "X",
+  "path": "data/periscope-account-information.js/periscopeAccountInformation/username",
+  "top5": [
+   5,
+   1,
+   "6b",
+   7,
+   3
+  ]
+ },
+ {
+  "id": "instagram_186",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "logged_information/interactions/recently_viewed.json/recently_viewed/name",
+  "top5": [
+   "11a",
+   "11b",
+   15,
+   8,
+   9
+  ]
+ },
+ {
+  "id": "x_187",
+  "part": 2,
+  "platform": "X",
+  "path": "data/ad-online-conversions-unattributed.js",
+  "top5": [
+   4,
+   "11a",
+   8,
+   3,
+   1
+  ]
+ },
+ {
+  "id": "tiktok_188",
+  "part": 2,
+  "platform": "TikTok",
+  "path": "Likes and Favorites/Favorite Collection/FavoriteCollectionList",
+  "top5": [
+   "16a",
+   8,
+   "16b",
+   "6b",
+   3
+  ]
+ },
+ {
+  "id": "facebook_189",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "your_facebook_activity/$USERNAME/message_.json/thread_path",
+  "top5": [
+   13,
+   14,
+   "11b",
+   "16b",
+   9
+  ]
+ },
+ {
+  "id": "facebook_190",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "security_and_login_information/mobile_devices.json/devices_v2/push_tokens/client_update_time",
+  "top5": [
+   2,
+   1,
+   4,
+   "6a",
+   "16a"
+  ]
+ },
+ {
+  "id": "x_191",
+  "part": 2,
+  "platform": "X",
+  "path": "data/ageinfo.js/ageMeta/ageInfo/birthDate",
+  "top5": [
+   5,
+   1,
+   "6b",
+   3,
+   4
+  ]
+ },
+ {
+  "id": "instagram_192",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "logged_information/past_instagram_insights/audience_insights.json/organic_insights_audience/string_map_data/Actividad del seguidor durante el martes/timestamp",
+  "top5": [
+   4,
+   8,
+   7,
+   "11a",
+   1
+  ]
+ },
+ {
+  "id": "instagram_193",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "your_instagram_activity/comments/reels_comments.json/comments_reels_comments/string_map_data/Media Owner/value",
+  "top5": [
+   14,
+   "16b",
+   "11b",
+   9,
+   8
+  ]
+ },
+ {
+  "id": "facebook_194",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "logged_information/other_logged_information/detected_hardware.json/fbid",
+  "top5": [
+   1,
+   2,
+   4,
+   5,
+   "6a"
+  ]
+ },
+ {
+  "id": "facebook_195",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "logged_information/other_logged_information/facebook_reels_usage_information.json/media",
+  "top5": [
+   4,
+   "11a",
+   8,
+   2,
+   1
+  ]
+ },
+ {
+  "id": "instagram_196",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "preferences/preferences/reels_preferences.json/label_values/label",
+  "top5": [
+   "6a",
+   8,
+   4,
+   "6b",
+   1
+  ]
+ },
+ {
+  "id": "x_197",
+  "part": 2,
+  "platform": "X",
+  "path": "data/tweets.js/tweet/extended_entities/media/sizes/medium/h",
+  "top5": [
+   14,
+   "16a",
+   "11a",
+   "11b",
+   9
+  ]
+ },
+ {
+  "id": "facebook_198",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "logged_information/location/timezone.json/timezone_v2",
+  "top5": [
+   2,
+   "6a",
+   10,
+   1,
+   4
+  ]
+ },
+ {
+  "id": "instagram_199",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "logged_information/location/primary_location.json/primary_location_v2/zipcode",
+  "top5": [
+   "6b",
+   10,
+   "6a",
+   1,
+   2
+  ]
+ },
+ {
+  "id": "facebook_200",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "your_facebook_activity/dating/your_dating_profile.json/dating_profile_v2/photos/media_metadata/photo_metadata/exif_data/upload_ip",
+  "top5": [
+   2,
+   1,
+   "16a",
+   10,
+   4
+  ]
+ },
+ {
+  "id": "facebook_201",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "your_facebook_activity/posts/shared_memories.json/label_values/media/dubbing_info",
+  "top5": [
+   14,
+   "11b",
+   "16a",
+   9,
+   8
+  ]
+ },
+ {
+  "id": "facebook_202",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "your_facebook_activity/facebook_marketplace/your_marketplace_items.json/media",
+  "top5": [
+   14,
+   "16b",
+   "11a",
+   8,
+   9
+  ]
+ },
+ {
+  "id": "instagram_203",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "user_data_tiktok.json/App Settings/Settings/SettingsMap/Allow Reuse of Content",
+  "top5": [
+   "6a",
+   "6b",
    1,
    2,
    4
   ]
  },
  {
-  "id": "x_162",
-  "part": 1,
+  "id": "instagram_204",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "your_instagram_activity/threads/profiles_you’ve_turned_on_notifications_for.json/text_post_app_text_app_dyi_favorite_user_notification_settings/string_map_data/Post notifications/timestamp",
+  "top5": [
+   "6a",
+   "6b",
+   7,
+   3,
+   1
+  ]
+ },
+ {
+  "id": "x_205",
+  "part": 2,
   "platform": "X",
-  "path": "data/direct-messages-group.js/dmConversation/messages/messageCreate/reactions/createdAt",
+  "path": "data/community-note-rating.js/communityNoteRating/userAlias",
   "top5": [
    8,
+   9,
+   7,
+   1,
+   2
+  ]
+ },
+ {
+  "id": "instagram_206",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "personal_information/personal_information/personal_information.json/profile_user/string_map_data/PuntuaciÃ³n mÃ¡s alta en Emoji Pong/value",
+  "top5": [
+   "6b",
+   8,
+   5,
+   "6a",
+   1
+  ]
+ },
+ {
+  "id": "x_207",
+  "part": 2,
+  "platform": "X",
+  "path": "data/account-suspension.js",
+  "top5": [
+   1,
+   2,
+   4,
+   "6a",
+   5
+  ]
+ },
+ {
+  "id": "tiktok_208",
+  "part": 2,
+  "platform": "TikTok",
+  "path": "Activity/Hashtag/HashtagList/HashtagName",
+  "top5": [
+   9,
+   "11a",
+   8,
+   15,
+   "16a"
+  ]
+ },
+ {
+  "id": "facebook_209",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "security_and_login_information/two-factor_authentication.json/ent_name",
+  "top5": [
+   "6a",
+   1,
+   2,
+   4,
+   "6b"
+  ]
+ },
+ {
+  "id": "facebook_210",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "logged_information/activity_messages/milestone_notifications.json/label_values/vec",
+  "top5": [
    13,
-   14,
+   "11a",
+   4,
+   9,
+   7
+  ]
+ },
+ {
+  "id": "x_211",
+  "part": 2,
+  "platform": "X",
+  "path": "data/catalog-item.js",
+  "top5": [
+   "16a",
+   "16b",
+   3,
+   8,
+   14
+  ]
+ },
+ {
+  "id": "instagram_212",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "your_instagram_activity/saved/saved_locations.json/saved_saved_locations/string_map_data/Name/href",
+  "top5": [
+   8,
+   "6b",
+   "16a",
+   "11a",
+   14
+  ]
+ },
+ {
+  "id": "tiktok_213",
+  "part": 2,
+  "platform": "TikTok",
+  "path": "Your Activity/Most Recent Location Data/LocationData/Date",
+  "top5": [
+   10,
+   2,
+   1,
+   4,
+   "6b"
+  ]
+ },
+ {
+  "id": "instagram_214",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "security_and_login_information/login_and_profile_creation/signup_details.json/account_history_registration_info/string_map_data/Fecha y hora/href",
+  "top5": [
+   5,
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ {
+  "id": "instagram_215",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "connections/friends/people_you_may_know.json/fbid",
+  "top5": [
+   4,
+   7,
+   8,
+   3,
+   1
+  ]
+ },
+ {
+  "id": "tiktok_216",
+  "part": 2,
+  "platform": "TikTok",
+  "path": "Profile And Settings/Autofill/City",
+  "top5": [
+   "6b",
+   2,
+   10,
+   "6a",
+   1
+  ]
+ },
+ {
+  "id": "facebook_217",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "preferences/preferences/language_and_locale.json/language_and_locale_v2/description",
+  "top5": [
+   "6a",
+   "6b",
+   1,
+   2,
+   4
+  ]
+ },
+ {
+  "id": "instagram_218",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "security_and_login_information/where_you're_logged_in.json/active_sessions_v2/location",
+  "top5": [
+   2,
+   1,
+   10,
+   4,
+   "6a"
+  ]
+ },
+ {
+  "id": "instagram_219",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "your_facebook_activity/navigation_bar/navigation_bar_shortcut_history.json/media",
+  "top5": [
+   "11a",
+   "11b",
+   8,
+   15,
+   4
+  ]
+ },
+ {
+  "id": "facebook_220",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "personal_information/other_personal_information/your_business_manager_contact_preferences.json/media",
+  "top5": [
+   "6a",
+   "6b",
+   3,
+   1,
+   2
+  ]
+ },
+ {
+  "id": "instagram_221",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "preferences/preferences/video.json/watch_videos_v2/video_title",
+  "top5": [
+   "6a",
+   "6b",
+   4,
+   "11a",
+   1
+  ]
+ },
+ {
+  "id": "facebook_222",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "preferences/feed/controls.json/label_values/vec/timestamp_value",
+  "top5": [
+   "6a",
+   4,
+   1,
+   2,
+   "16a"
+  ]
+ },
+ {
+  "id": "x_223",
+  "part": 2,
+  "platform": "X",
+  "path": "data/tweets.js/tweet/in_reply_to_status_id_str",
+  "top5": [
+   9,
+   "11a",
+   4,
+   7,
+   8
+  ]
+ },
+ {
+  "id": "facebook_224",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "logged_information/recommendations/recent_audio_browser_clicks.json/timestamp",
+  "top5": [
+   "11a",
+   4,
+   8,
    15,
    1
   ]
  },
  {
-  "id": "x_163",
-  "part": 1,
+  "id": "instagram_225",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "logged_information/past_instagram_insights/audience_insights.json/organic_insights_audience/string_map_data/Porcentaje de seguidoras mujeres por edad/timestamp",
+  "top5": [
+   4,
+   8,
+   7,
+   "6b",
+   1
+  ]
+ },
+ {
+  "id": "facebook_226",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "your_facebook_activity/groups/group_posts_and_comments.json/group_posts_v2/attachments/data/media/creation_timestamp",
+  "top5": [
+   14,
+   "16a",
+   "11b",
+   8,
+   4
+  ]
+ },
+ {
+  "id": "instagram_227",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "personal_information/information_about_you/possible_phone_numbers.json/inferred_data_inferred_phone_numbers/title",
+  "top5": [
+   "6b",
+   5,
+   1,
+   2,
+   "16a"
+  ]
+ },
+ {
+  "id": "facebook_228",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "ads_information/your_recent_reported_conversions.json/label_values/label",
+  "top5": [
+   4,
+   "11a",
+   8,
+   3,
+   1
+  ]
+ },
+ {
+  "id": "facebook_229",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "preferences/memories/top_moments_of_the_year.json/label_values/media/media_metadata/photo_metadata/exif_data/upload_ip",
+  "top5": [
+   2,
+   1,
+   10,
+   "6a",
+   "11a"
+  ]
+ },
+ {
+  "id": "instagram_230",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "preferences/memories/settings.json/fbid",
+  "top5": [
+   3,
+   "6a",
+   "6b",
+   7,
+   1
+  ]
+ },
+ {
+  "id": "instagram_231",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "personal_information/autofill_information/autofill_information.json/ig_autofill_data/email",
+  "top5": [
+   5,
+   1,
+   "6b",
+   2,
+   3
+  ]
+ },
+ {
+  "id": "tiktok_232",
+  "part": 2,
+  "platform": "TikTok",
+  "path": "Profile/Profile Information/ProfileMap/profilePhoto",
+  "top5": [
+   14,
+   "16b",
+   12,
+   5,
+   "6b"
+  ]
+ },
+ {
+  "id": "facebook_233",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "logged_information/search/groups_you've_searched_for.json/group_search/attachments/data/text",
+  "top5": [
+   15,
+   "11a",
+   8,
+   4,
+   2
+  ]
+ },
+ {
+  "id": "instagram_234",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "your_instagram_activity/threads/pending_follow_requests.json/text_post_app_text_post_app_follow_requests_sent/string_list_data/value",
+  "top5": [
+   7,
+   8,
+   4,
+   3,
+   1
+  ]
+ },
+ {
+  "id": "facebook_235",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "your_facebook_activity/facebook_support/id_verification.json/label_values/dict",
+  "top5": [
+   "16a",
+   5,
+   "6b",
+   1,
+   2
+  ]
+ },
+ {
+  "id": "facebook_236",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "security_and_login_information/email_address_verifications.json/contact_verifications_v2/verification_time",
+  "top5": [
+   1,
+   2,
+   5,
+   4,
+   3
+  ]
+ },
+ {
+  "id": "x_237",
+  "part": 2,
   "platform": "X",
-  "path": "data/device-token.js/deviceToken/createdAt",
+  "path": "data/direct-messages-group.js",
+  "top5": [
+   13,
+   14,
+   15,
+   9,
+   "16b"
+  ]
+ },
+ {
+  "id": "x_238",
+  "part": 2,
+  "platform": "X",
+  "path": "data/ad-engagements.js",
+  "top5": [
+   "11a",
+   4,
+   8,
+   "16a",
+   1
+  ]
+ },
+ {
+  "id": "instagram_239",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "your_facebook_activity/pages/pages_you_are_a_customer_of.json/label_values/dict/title",
+  "top5": [
+   8,
+   7,
+   4,
+   "11b",
+   "6b"
+  ]
+ },
+ {
+  "id": "facebook_240",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "your_facebook_activity/facebook_gaming/your_game_notifications.json/media",
+  "top5": [
+   13,
+   "11a",
+   4,
+   8,
+   3
+  ]
+ },
+ {
+  "id": "x_241",
+  "part": 2,
+  "platform": "X",
+  "path": "data/ni-devices.js/niDeviceResponse/messagingDevice/createdDate",
+  "top5": [
+   2,
+   1,
+   4,
+   3,
+   "6a"
+  ]
+ },
+ {
+  "id": "instagram_242",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "security_and_login_information/login_and_profile_creation/profile_status_changes.json/account_history_account_active_status_changes/string_map_data/Time/timestamp",
+  "top5": [
+   1,
+   2,
+   4,
+   5,
+   "11a"
+  ]
+ },
+ {
+  "id": "facebook_243",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "your_facebook_activity/events/event_invitations.json/events_invited_v2/end_timestamp",
+  "top5": [
+   13,
+   8,
+   "11a",
+   7,
+   3
+  ]
+ },
+ {
+  "id": "facebook_244",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "preferences/preferences/your_story_highlights.json/label_values/timestamp_value",
+  "top5": [
+   "6a",
+   "6b",
+   1,
+   2,
+   4
+  ]
+ },
+ {
+  "id": "facebook_245",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "your_facebook_activity/dating/your_dating_preferences.json/dating_preferences_v2/children",
+  "top5": [
+   "6b",
+   8,
+   7,
+   4,
+   1
+  ]
+ },
+ {
+  "id": "instagram_246",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "your_instagram_activity/monetization/gifts.json/monetization_content_appreciation/string_map_data/Gift Counts Disabled/value",
+  "top5": [
+   "6a",
+   "6b",
+   4,
+   "11a",
+   1
+  ]
+ },
+ {
+  "id": "x_247",
+  "part": 2,
+  "platform": "X",
+  "path": "data/periscope-account-information.js/periscopeAccountInformation/displayName",
+  "top5": [
+   5,
+   "6b",
+   1,
+   3,
+   4
+  ]
+ },
+ {
+  "id": "tiktok_248",
+  "part": 2,
+  "platform": "TikTok",
+  "path": "Activity/Status/Status List/Resolution",
+  "top5": []
+ },
+ {
+  "id": "tiktok_249",
+  "part": 2,
+  "platform": "TikTok",
+  "path": "Likes and Favorites/Favorite Collection/FavoriteCollectionList/Date",
+  "top5": [
+   "16a",
+   8,
+   "6b",
+   "11a",
+   1
+  ]
+ },
+ {
+  "id": "instagram_250",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "apps_and_websites_off_of_facebook/connected_apps_and_websites.json/installed_apps_v2/name",
+  "top5": [
+   3,
+   "6a",
+   1,
+   2,
+   4
+  ]
+ },
+ {
+  "id": "x_251",
+  "part": 2,
+  "platform": "X",
+  "path": "data/ni-devices.js/niDeviceResponse/pushDevice/token",
+  "top5": [
+   2,
+   1,
+   3,
+   "6a",
+   4
+  ]
+ },
+ {
+  "id": "x_252",
+  "part": 2,
+  "platform": "X",
+  "path": "data/block.js/blocking/accountId",
+  "top5": [
+   7,
+   8,
+   3,
+   1,
+   2
+  ]
+ },
+ {
+  "id": "instagram_253",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "security_and_login_information/account_activity.json/account_activity_v2/site_name",
+  "top5": [
+   1,
+   2,
+   3,
+   4,
+   "6a"
+  ]
+ },
+ {
+  "id": "instagram_254",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "preferences/settings/consents.json/ent_name",
+  "top5": [
+   "6a",
+   "6b",
+   3,
+   1,
+   2
+  ]
+ },
+ {
+  "id": "tiktok_255",
+  "part": 2,
+  "platform": "TikTok",
+  "path": "Your Activity/Status/Status List/IDFV",
   "top5": [
    2,
    1,
@@ -2328,1457 +3520,261 @@ const ITEMS = [
   ]
  },
  {
-  "id": "x_164",
-  "part": 1,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/periscopeFollowers/files/globalName",
-  "top5": [
-   7,
-   8,
-   4,
-   6,
-   1
-  ]
- },
- {
-  "id": "x_165",
-  "part": 1,
-  "platform": "X",
-  "path": "data/direct-messages-group.js/dmConversation/messages/joinConversation/initiatingUserId",
-  "top5": [
-   5,
-   7,
-   13,
-   3,
-   1
-  ]
- },
- {
-  "id": "x_166",
-  "part": 1,
-  "platform": "X",
-  "path": "data/tweets.js/tweet/edit_info/initial/editsRemaining",
-  "top5": [
-   14,
-   8,
-   11,
-   15,
-   3
-  ]
- },
- {
-  "id": "x_167",
-  "part": 1,
-  "platform": "X",
-  "path": "data/screen-name-change.js",
-  "top5": [
-   6,
-   5,
-   1,
-   3,
-   7
-  ]
- },
- {
-  "id": "x_168",
-  "part": 1,
-  "platform": "X",
-  "path": "data/ip-audit.js/ipAudit/loginIp",
-  "top5": [
-   2,
-   1,
-   4,
-   10,
-   3
-  ]
- },
- {
-  "id": "x_169",
-  "part": 1,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/moment/files/count",
-  "top5": [
-   4,
-   2,
-   1,
-   10,
-   6
-  ]
- },
- {
-  "id": "x_170",
-  "part": 1,
-  "platform": "X",
-  "path": "data/grok-chat-item.js/grokChatItem/chatId",
-  "top5": [
-   13,
-   14,
-   15,
-   1,
-   2
-  ]
- },
- {
-  "id": "x_171",
-  "part": 1,
-  "platform": "X",
-  "path": "data/periscope-account-information.js/periscopeAccountInformation/username",
-  "top5": [
-   5,
-   1,
-   6,
-   3,
-   4
-  ]
- },
- {
-  "id": "x_172",
-  "part": 1,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/mute/files/fileName",
-  "top5": [
-   6,
-   7,
-   8,
-   4,
-   11
-  ]
- },
- {
-  "id": "x_173",
-  "part": 1,
-  "platform": "X",
-  "path": "data/ad-engagements.js/ad/adsUserData/adEngagements/engagements/impressionAttributes/publisherInfo/screenName",
-  "top5": [
-   11,
-   9,
-   8,
-   4,
-   3
-  ]
- },
- {
-  "id": "x_174",
-  "part": 1,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/grokChatItem/files/globalName",
-  "top5": [
-   13,
-   14,
-   9,
-   8,
-   3
-  ]
- },
- {
-  "id": "x_175",
-  "part": 1,
-  "platform": "X",
-  "path": "data/periscope-broadcast-metadata.js",
-  "top5": [
-   14,
-   9,
-   8,
-   4,
-   1
-  ]
- },
- {
-  "id": "x_176",
-  "part": 1,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/block/files/count",
-  "top5": [
-   1,
-   2,
-   4,
-   3,
-   5
-  ]
- },
- {
-  "id": "x_177",
-  "part": 1,
-  "platform": "X",
-  "path": "data/ni-devices.js/niDeviceResponse/pushDevice/createdDate",
-  "top5": [
-   2,
-   1,
-   4,
-   10,
-   3
-  ]
- },
- {
-  "id": "x_178",
-  "part": 1,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/account/files/fileName",
-  "top5": [
-   5,
-   6,
-   1,
-   3,
-   4
-  ]
- },
- {
-  "id": "x_179",
-  "part": 1,
-  "platform": "X",
-  "path": "data/deleted-tweets.js/tweet/in_reply_to_status_id",
-  "top5": [
-   9,
-   7,
-   8,
-   4,
-   11
-  ]
- },
- {
-  "id": "x_180",
-  "part": 1,
-  "platform": "X",
-  "path": "data/tweets.js/tweet/in_reply_to_user_id",
-  "top5": [
-   7,
-   9,
-   8,
-   11,
-   15
-  ]
- },
- {
-  "id": "x_181",
-  "part": 1,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/emailAddressChange/files/globalName",
-  "top5": [
-   5,
-   6,
-   1,
-   3,
-   4
-  ]
- },
- {
-  "id": "x_182",
-  "part": 1,
-  "platform": "X",
-  "path": "data/tweets.js/tweet/entities/urls/indices",
-  "top5": [
-   14,
-   8,
-   3,
-   11,
-   15
-  ]
- },
- {
-  "id": "x_183",
-  "part": 1,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/like/files/globalName",
-  "top5": [
-   8,
-   7,
-   11,
-   4,
-   14
-  ]
- },
- {
-  "id": "x_184",
-  "part": 1,
-  "platform": "X",
-  "path": "data/ad-online-conversions-attributed.js/ad/adsUserData/attributedOnlineConversions/conversions/additionalParameters/tagContents/numItems",
-  "top5": [
-   4,
-   8,
-   11,
-   1,
-   2
-  ]
- },
- {
-  "id": "x_185",
-  "part": 1,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/directMessageMute/files/fileName",
-  "top5": [
-   6,
-   7,
-   3,
-   1,
-   11
-  ]
- },
- {
-  "id": "x_186",
-  "part": 1,
-  "platform": "X",
-  "path": "data/tweets.js/tweet/extended_entities/media/video_info/variants/url",
-  "top5": [
-   14,
-   8,
-   3,
-   1,
-   2
-  ]
- },
- {
-  "id": "x_187",
-  "part": 1,
-  "platform": "X",
-  "path": "data/ad-online-conversions-attributed.js/ad/adsUserData/attributedOnlineConversions/conversions/additionalParameters/tagContents/contentGroupId",
-  "top5": [
-   4,
-   11,
-   3,
-   1,
-   2
-  ]
- },
- {
-  "id": "x_188",
-  "part": 1,
-  "platform": "X",
-  "path": "data/direct-messages.js/dmConversation/messages/welcomeMessageCreate/text",
-  "top5": [
-   13,
-   15,
-   14,
-   1,
-   2
-  ]
- },
- {
-  "id": "x_189",
-  "part": 1,
-  "platform": "X",
-  "path": "data/direct-messages-group.js/dmConversation/messages/messageCreate/edited",
-  "top5": [
-   13,
-   9,
-   15,
-   14,
-   7
-  ]
- },
- {
-  "id": "x_190",
-  "part": 1,
-  "platform": "X",
-  "path": "data/ad-engagements.js/ad/adsUserData/adEngagements/engagements/impressionAttributes/promotedTrendInfo/name",
-  "top5": [
-   11,
-   4,
-   8,
-   9,
-   3
-  ]
- },
- {
-  "id": "x_191",
-  "part": 1,
-  "platform": "X",
-  "path": "data/note-tweet.js/noteTweet/core/text",
-  "top5": [
-   14,
-   12,
-   15,
-   11,
-   1
-  ]
- },
- {
-  "id": "x_192",
-  "part": 1,
-  "platform": "X",
-  "path": "data/deleted-tweets.js/tweet/entities/media/sizes/small/resize",
-  "top5": [
-   14,
-   13,
-   12,
-   15,
-   11
-  ]
- },
- {
-  "id": "x_193",
-  "part": 1,
-  "platform": "X",
-  "path": "data/direct-messages.js/dmConversation/messages/messageCreate/reactions",
-  "top5": [
-   13,
-   8,
-   14,
-   15,
-   1
-  ]
- },
- {
-  "id": "x_194",
-  "part": 1,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/emailAddressChange/files/fileName",
-  "top5": [
-   5,
-   6,
-   1,
-   3,
-   4
-  ]
- },
- {
-  "id": "x_195",
-  "part": 1,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/phoneNumber/files/count",
-  "top5": [
-   5,
-   6,
-   1,
-   4,
-   11
-  ]
- },
- {
-  "id": "x_196",
-  "part": 1,
-  "platform": "X",
-  "path": "data/grok-chat-item.js/grokChatItem/attachments/fileName",
-  "top5": [
-   13,
-   14,
-   15,
-   11,
-   4
-  ]
- },
- {
-  "id": "x_197",
-  "part": 1,
-  "platform": "X",
-  "path": "data/ad-mobile-conversions-unattributed.js/ad/adsUserData/unattributedMobileAppConversions/conversions/mobilePlatform",
-  "top5": [
-   4,
-   2,
-   1,
-   3,
-   11
-  ]
- },
- {
-  "id": "x_198",
-  "part": 1,
-  "platform": "X",
-  "path": "data/message-event.js",
-  "top5": [
-   13,
-   14,
-   15,
-   7,
-   3
-  ]
- },
- {
-  "id": "x_199",
-  "part": 1,
-  "platform": "X",
-  "path": "data/tweets.js/tweet/entities/media/media_url",
-  "top5": [
-   14,
-   8,
-   3,
-   15,
-   11
-  ]
- },
- {
-  "id": "facebook_200",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "personal_information/other_personal_information/your_media_permissions.json/media",
-  "top5": [
-   6,
-   1,
-   3,
-   4,
-   2
-  ]
- },
- {
-  "id": "facebook_201",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "logged_information/activity_messages/people_and_friends.json/people_interactions_v2/name",
-  "top5": [
-   7,
-   8,
-   9,
-   3,
-   1
-  ]
- },
- {
-  "id": "facebook_202",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "logged_information/interactions/groups_you've_visited.json/label_values/value",
-  "top5": [
-   8,
-   11,
-   7,
-   4,
-   3
-  ]
- },
- {
-  "id": "facebook_203",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "Takeout/Aplicación Home/HomeApp.json/Home App Data/unassigned_devices/state_changes/state/media/playback_state",
-  "top5": [
-   11,
-   8,
-   4,
-   2,
-   1
-  ]
- },
- {
-  "id": "facebook_204",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/events/your_events.json/your_events_v2/place/coordinate/latitude",
-  "top5": [
-   10,
-   9,
-   11,
-   8,
-   3
-  ]
- },
- {
-  "id": "facebook_205",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/groups/your_actions_on_violating_content_in_your_groups.json/media",
-  "top5": [
-   8,
-   4,
-   11,
-   15,
-   14
-  ]
- },
- {
-  "id": "facebook_206",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "connections/friends/rejected_friend_requests.json/rejected_requests_v2/marked_as_spam",
-  "top5": [
-   7,
-   8,
-   3,
-   1,
-   2
-  ]
- },
- {
-  "id": "facebook_207",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "preferences/memories/your_activity.json/fbid",
-  "top5": [
-   5,
-   1,
-   6,
-   3,
-   4
-  ]
- },
- {
-  "id": "facebook_208",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "logged_information/interactions/survey_responses.json/ace_survey_responses_v2/business_name",
-  "top5": [
-   6,
-   12,
-   8,
-   7,
-   3
-  ]
- },
- {
-  "id": "facebook_209",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "Takeout/Aplicación Home/HomeApp.json/Home App Data/unassigned_devices/state_changes/state_commit_time/seconds",
-  "top5": [
-   2,
-   4,
-   10,
-   1,
-   11
-  ]
- },
- {
-  "id": "facebook_210",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/messages/ai_conversations.json/label_values/dict/dict/timestamp_value",
-  "top5": [
-   15,
-   13,
-   3,
-   1,
-   2
-  ]
- },
- {
-  "id": "facebook_211",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/facebook_marketplace/how_active_we_think_you_are_on_marketplace.json/ent_name",
-  "top5": [
-   4,
-   8,
-   11,
-   2,
-   1
-  ]
- },
- {
-  "id": "facebook_212",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "ads_information/your_recent_reported_conversions.json/ent_name",
-  "top5": [
-   4,
-   8,
-   11,
-   3,
-   1
-  ]
- },
- {
-  "id": "facebook_213",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "apps_and_websites_off_of_facebook/connected_apps_and_websites.json/installed_apps_v2/removed_timestamp",
-  "top5": [
-   3,
-   6,
-   1,
-   2,
-   4
-  ]
- },
- {
-  "id": "facebook_214",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/facebook_gaming/instant_games.json/fbid",
-  "top5": [
-   8,
-   3,
-   4,
-   1,
-   2
-  ]
- },
- {
-  "id": "facebook_215",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "ads_information/meta_ad_library_accounts.json/label_values/value",
-  "top5": [
-   4,
-   8,
-   11,
-   3,
-   1
-  ]
- },
- {
-  "id": "facebook_216",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/posts/birthday_media.json/label_values/media/media_metadata/photo_metadata/exif_data/taken_timestamp",
-  "top5": [
-   2,
-   4,
-   10,
-   1,
-   3
-  ]
- },
- {
-  "id": "facebook_217",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "personal_information/profile_information/the_ways_we_can_send_you_notifications.json/label_values/value",
-  "top5": [
-   6,
-   1,
-   2,
-   4,
-   3
-  ]
- },
- {
-  "id": "facebook_218",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/other_activity/weekly_engagement_list_activity.json/label_values/dict/value",
-  "top5": [
-   8,
-   11,
-   7,
-   4,
-   3
-  ]
- },
- {
-  "id": "facebook_219",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/groups/community_chat_settings.json/label_values/label",
-  "top5": [
-   6,
-   7,
-   8,
-   3,
-   1
-  ]
- },
- {
-  "id": "facebook_220",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/messages/location_attachments.json/media",
-  "top5": [
-   13,
-   10,
-   15,
-   11,
-   14
-  ]
- },
- {
-  "id": "facebook_221",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "personal_information/profile_information/autofill_information.json/media",
-  "top5": [
-   6,
-   5,
-   1,
-   3,
-   7
-  ]
- },
- {
-  "id": "facebook_222",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/fundraisers/fundraiser_posts_you_likely_viewed.json/fbid",
-  "top5": [
-   11,
-   8,
-   4,
-   15,
-   14
-  ]
- },
- {
-  "id": "facebook_223",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/messages/secret_conversations.json/secret_conversations_v2/has_sent_message",
-  "top5": [
-   13,
-   14,
-   15,
-   1,
-   2
-  ]
- },
- {
-  "id": "facebook_224",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "logged_information/location/timezone.json/media",
-  "top5": [
-   10,
-   2,
-   1,
-   6,
-   4
-  ]
- },
- {
-  "id": "facebook_225",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "logged_information/activity_messages/milestone_notifications.json/timestamp",
-  "top5": [
-   11,
-   8,
-   7,
-   4,
-   1
-  ]
- },
- {
-  "id": "facebook_226",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "ads_information/your_sampled_locations.json/fbid",
-  "top5": [
-   10,
-   4,
-   2,
-   1,
-   3
-  ]
- },
- {
-  "id": "facebook_227",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "connections/friends/suggested_friends.json/label_values/label",
-  "top5": [
-   7,
-   8,
-   4,
-   1,
-   3
-  ]
- },
- {
-  "id": "facebook_228",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "security_and_login_information/your_facebook_activity_history.json/last_activity_v2/last_activity_time/Facebook Lite for Android/activity_by_day",
-  "top5": [
-   1,
-   2,
-   4,
-   10,
-   3
-  ]
- },
- {
-  "id": "facebook_229",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "connections/friends/your_post_audiences.json/label_values/label",
-  "top5": [
-   7,
-   6,
-   8,
-   1,
-   3
-  ]
- },
- {
-  "id": "facebook_230",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/groups/group_posts_and_comments.json/group_posts_v2/attachments/data/event/place/coordinate/longitude",
-  "top5": [
-   10,
-   11,
-   8,
-   4,
-   2
-  ]
- },
- {
-  "id": "facebook_231",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "security_and_login_information/your_facebook_activity_history.json/last_activity_v2/last_activity_time/Facebook Lite/activity_by_day",
-  "top5": [
-   1,
-   2,
-   4,
-   10,
-   3
-  ]
- },
- {
-  "id": "facebook_232",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/other_activity/surveys.json/label_values/vec",
-  "top5": [
-   6,
-   8,
-   5,
-   1,
-   2
-  ]
- },
- {
-  "id": "facebook_233",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/facebook_gaming/your_game_notifications.json/fbid",
-  "top5": [
-   11,
-   4,
-   3,
-   7,
-   8
-  ]
- },
- {
-  "id": "facebook_234",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/posts/media_used_for_memories.json/label_values/media/media_metadata/photo_metadata/exif_data/iso",
-  "top5": [
-   2,
-   4,
-   10,
-   11,
-   1
-  ]
- },
- {
-  "id": "facebook_235",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/groups/your_group_messages/$USERNAME.json/messages/share/share_text",
-  "top5": [
-   13,
-   14,
-   9,
-   8,
-   7
-  ]
- },
- {
-  "id": "facebook_236",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/other_activity/crowdsourcing_leaderboard.json/label_values/timestamp_value",
-  "top5": [
-   4,
-   11,
-   8,
-   1,
-   2
-  ]
- },
- {
-  "id": "facebook_237",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/navigation_bar/device_navigation_bar_information.json/fbid",
-  "top5": [
-   2,
-   1,
-   4,
-   10,
-   3
-  ]
- },
- {
-  "id": "facebook_238",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "personal_information/profile_information/profile_information.json/profile_v2/education_experiences/school_type",
-  "top5": [
-   6,
-   5,
-   7,
-   8,
-   4
-  ]
- },
- {
-  "id": "facebook_239",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/messages/messaging_settings.json/label_values/ent_field_name",
-  "top5": [
-   6,
-   1,
-   2,
-   3,
-   7
-  ]
- },
- {
-  "id": "facebook_240",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/$USERNAME/message_.json/joinable_mode/link",
-  "top5": [
-   13,
-   14,
-   15,
-   7,
-   3
-  ]
- },
- {
-  "id": "facebook_241",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "logged_information/interactions/recently_viewed.json/recently_viewed/children/name",
-  "top5": [
-   11,
-   8,
-   4,
-   15,
-   1
-  ]
- },
- {
-  "id": "facebook_242",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/posts/album/$NUMBER.json/photos/media_metadata/photo_metadata/exif_data/f_stop",
-  "top5": [
-   2,
-   4,
-   11,
-   14,
-   8
-  ]
- },
- {
-  "id": "facebook_243",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "preferences/memories/your_activity.json/label_values/timestamp_value",
-  "top5": [
-   11,
-   6,
-   8,
-   7,
-   15
-  ]
- },
- {
-  "id": "facebook_244",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/other_activity/group_invites_that_were_promoted_to_you.json/fbid",
-  "top5": [
-   11,
-   4,
-   8,
-   7,
-   3
-  ]
- },
- {
-  "id": "facebook_245",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/other_activity/recommendations_you_chose_to_hide.json/title",
-  "top5": [
-   8,
-   11,
-   4,
-   6,
-   1
-  ]
- },
- {
-  "id": "facebook_246",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "logged_information/other_logged_information/your_privacy_checkup_interactions.json/media",
-  "top5": [
-   6,
-   4,
-   1,
-   2,
-   3
-  ]
- },
- {
-  "id": "facebook_247",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "security_and_login_information/your_facebook_activity_history.json/last_activity_v2/last_activity_time/App de Facebook/activity_by_day",
-  "top5": [
-   1,
-   2,
-   4,
-   3,
-   6
-  ]
- },
- {
-  "id": "facebook_248",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "your_facebook_activity/posts/birthday_media.json/label_values/media",
-  "top5": [
-   14,
-   13,
-   9,
-   8,
-   11
-  ]
- },
- {
-  "id": "facebook_249",
-  "part": 2,
-  "platform": "Facebook",
-  "path": "preferences/feed/controls.json/label_values/dict/value",
-  "top5": [
-   6,
-   8,
-   4,
-   1,
-   2
-  ]
- },
- {
-  "id": "instagram_250",
-  "part": 2,
-  "platform": "Instagram",
-  "path": "ads_information/ad_preferences.json/label_values/value",
-  "top5": [
-   4,
-   8,
-   11,
-   15,
-   1
-  ]
- },
- {
-  "id": "instagram_251",
-  "part": 2,
-  "platform": "Instagram",
-  "path": "meta-2025-Dec-05-01-59-38/instagram-this_dutch_home-2025-12-05-ePQDb50C/preferences/settings/comments_allowed_from.json/settings_allow_comments_from/string_map_data/Opmerkingen toegestaan van/timestamp",
-  "top5": [
-   6,
-   7,
-   8,
-   4,
-   1
-  ]
- },
- {
-  "id": "instagram_252",
-  "part": 2,
-  "platform": "Instagram",
-  "path": "logged_information/past_instagram_insights/content_interactions.json/organic_insights_interactions/string_map_data/Diferencia de interacciones con los videos en vivo/value",
-  "top5": [
-   4,
-   11,
-   8,
-   7,
-   1
-  ]
- },
- {
-  "id": "instagram_253",
-  "part": 2,
-  "platform": "Instagram",
-  "path": "personal_information/personal_information/personal_information.json/profile_user/string_map_data/Cuenta privada/href",
-  "top5": [
-   6,
-   12,
-   14,
-   7,
-   3
-  ]
- },
- {
-  "id": "instagram_254",
-  "part": 2,
-  "platform": "Instagram",
-  "path": "personal_information/personal_information/instagram_friend_map.json/profile_friend_map/string_map_data/Solicitudes recibidas/timestamp",
-  "top5": [
-   7,
-   8,
-   3,
-   4,
-   1
-  ]
- },
- {
-  "id": "instagram_255",
-  "part": 2,
-  "platform": "Instagram",
-  "path": "logged_information/recent_searches/place_searches.json/searches_place/title",
-  "top5": [
-   15,
-   8,
-   11,
-   4,
-   1
-  ]
- },
- {
   "id": "instagram_256",
   "part": 2,
   "platform": "Instagram",
-  "path": "your_instagram_activity/media/reels.json/ig_reels_media/media/media_metadata/video_metadata/exif_data/device_id",
+  "path": "security_and_login_information/browser_cookies.json/datr_stats_v2/nC_p********************",
   "top5": [
-   2,
    1,
+   2,
+   3,
    4,
-   10,
-   6
+   "6a"
   ]
  },
  {
   "id": "instagram_257",
   "part": 2,
   "platform": "Instagram",
-  "path": "your_instagram_activity/threads/threads_viewed.json/text_post_app_text_post_app_posts_seen/string_map_data/Tijd/value",
+  "path": "preferences/settings/use_cross-app_messaging.json/settings_upgraded_to_cross_app_messaging/string_map_data/Tijdstip van upgrade/value",
   "top5": [
-   11,
-   15,
-   8,
-   4,
-   1
-  ]
- },
- {
-  "id": "instagram_258",
-  "part": 2,
-  "platform": "Instagram",
-  "path": "logged_information/past_instagram_insights/live_videos.json/organic_insights_live/string_map_data/Hora de inicio/timestamp",
-  "top5": [
-   4,
-   11,
-   8,
-   7,
-   3
-  ]
- },
- {
-  "id": "instagram_259",
-  "part": 2,
-  "platform": "Instagram",
-  "path": "logged_information/past_instagram_insights/content_interactions.json/organic_insights_interactions/string_map_data/Live video interactions/href",
-  "top5": [
-   8,
-   11,
-   4,
-   3,
-   1
-  ]
- },
- {
-  "id": "instagram_260",
-  "part": 2,
-  "platform": "Instagram",
-  "path": "logged_information/past_instagram_insights/content_interactions.json/organic_insights_interactions/string_map_data/Interactie met inhoud/value",
-  "top5": [
-   8,
-   14,
-   11,
-   3,
-   1
-  ]
- },
- {
-  "id": "instagram_261",
-  "part": 2,
-  "platform": "Instagram",
-  "path": "your_instagram_activity/threads/personal_information.json/text_post_app_text_post_app_profile/string_map_data/Telefoonnummer/timestamp",
-  "top5": [
-   6,
-   5,
-   1,
-   3,
-   7
-  ]
- },
- {
-  "id": "instagram_262",
-  "part": 2,
-  "platform": "Instagram",
-  "path": "your_instagram_activity/comments/post_comments_2.json/string_map_data/Comment/value",
-  "top5": [
-   14,
-   9,
-   13,
-   8,
-   15
-  ]
- },
- {
-  "id": "instagram_263",
-  "part": 2,
-  "platform": "Instagram",
-  "path": "your_instagram_activity/subscriptions/your_subscriptions.json/subscriptions_account_subscriptions/string_map_data/Account/value",
-  "top5": [
-   7,
-   8,
-   6,
-   11,
-   3
-  ]
- },
- {
-  "id": "instagram_264",
-  "part": 2,
-  "platform": "Instagram",
-  "path": "your_instagram_activity/threads/saved_threads.json/text_post_app_text_post_app_saved_posts/string_map_data/Autor/href",
-  "top5": [
-   8,
-   11,
-   7,
-   3,
-   14
-  ]
- },
- {
-  "id": "instagram_265",
-  "part": 2,
-  "platform": "Instagram",
-  "path": "your_instagram_activity/threads/following.json/text_post_app_text_post_app_following/media_list_data",
-  "top5": [
-   7,
-   8,
-   3,
-   1,
-   2
-  ]
- },
- {
-  "id": "instagram_266",
-  "part": 2,
-  "platform": "Instagram",
-  "path": "personal_information/personal_information/personal_information.json/profile_user/string_map_data/Date of birth/timestamp",
-  "top5": [
-   5,
-   6,
-   1,
-   3,
-   4
-  ]
- },
- {
-  "id": "instagram_267",
-  "part": 2,
-  "platform": "Instagram",
-  "path": "connections/followers_and_following/custom_lists.json/relationships_custom_lists/string_map_data/Ãltima actualizaciÃ³n:/href",
-  "top5": [
-   7,
-   8,
-   6,
-   3,
-   4
-  ]
- },
- {
-  "id": "instagram_268",
-  "part": 2,
-  "platform": "Instagram",
-  "path": "your_instagram_activity/threads/saved_threads.json/text_post_app_text_post_app_saved_posts/string_map_data/Autor/value",
-  "top5": [
-   9,
-   8,
-   7,
-   11,
-   15
-  ]
- },
- {
-  "id": "instagram_269",
-  "part": 2,
-  "platform": "Instagram",
-  "path": "your_facebook_activity/pages/pages_you_are_a_customer_of.json/label_values/dict/title",
-  "top5": [
-   8,
-   7,
-   3,
-   6,
-   1
-  ]
- },
- {
-  "id": "instagram_270",
-  "part": 2,
-  "platform": "Instagram",
-  "path": "personal_information/personal_information/personal_information.json/profile_user/string_map_data/Methode voor bevestiging telefoonnummer/href",
-  "top5": [
-   6,
-   5,
+   "6a",
+   "6b",
    1,
    2,
    4
   ]
  },
  {
-  "id": "instagram_271",
+  "id": "facebook_258",
   "part": 2,
-  "platform": "Instagram",
-  "path": "your_instagram_activity/threads/personal_information.json/text_post_app_text_post_app_profile/string_map_data/PrivÃ©-account/timestamp",
+  "platform": "Facebook",
+  "path": "your_facebook_activity/facebook_gaming/instant_games.json/label_values/timestamp_value",
   "top5": [
-   5,
-   12,
-   6,
+   4,
+   "11a",
+   8,
+   15,
+   "16a"
+  ]
+ },
+ {
+  "id": "facebook_259",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "preferences/feed/unfollowed_profiles.json/label_values/href",
+  "top5": [
+   7,
+   "6a",
+   8,
+   3,
+   1
+  ]
+ },
+ {
+  "id": "tiktok_260",
+  "part": 2,
+  "platform": "TikTok",
+  "path": "Activity/Follower List/FansList/UserName",
+  "top5": [
+   7,
+   8,
+   3,
    1,
    2
+  ]
+ },
+ {
+  "id": "instagram_261",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "your_instagram_activity/$USERNAME/messag.json/messages/is_geoblocked_for_viewer",
+  "top5": [
+   13,
+   "16a",
+   "16b",
+   9,
+   14
+  ]
+ },
+ {
+  "id": "facebook_262",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "your_facebook_activity/your_places/cities_you_have_checked_into.json/fbid",
+  "top5": [
+   10,
+   8,
+   "11a",
+   7,
+   3
+  ]
+ },
+ {
+  "id": "facebook_263",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "preferences/preferences/notification_settings.json/fbid",
+  "top5": [
+   5,
+   "6a",
+   3,
+   1,
+   2
+  ]
+ },
+ {
+  "id": "tiktok_264",
+  "part": 2,
+  "platform": "TikTok",
+  "path": "Post/Posts/VideoList/ContentDisclosure",
+  "top5": [
+   "16a",
+   "16b",
+   8,
+   "6b",
+   3
+  ]
+ },
+ {
+  "id": "facebook_265",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "your_facebook_activity/your_places/places_you've_created.json/your_places_v2/name",
+  "top5": [
+   "16a",
+   "6b",
+   8,
+   7,
+   9
+  ]
+ },
+ {
+  "id": "facebook_266",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "your_facebook_activity/other_activity/top_fan_badges_you've_received.json/label_values/dict/title",
+  "top5": [
+   8,
+   4,
+   7,
+   "11a",
+   "16a"
+  ]
+ },
+ {
+  "id": "facebook_267",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "preferences/feed/reduce.json/fbid",
+  "top5": [
+   "6a",
+   "6b",
+   5,
+   1,
+   2
+  ]
+ },
+ {
+  "id": "x_268",
+  "part": 2,
+  "platform": "X",
+  "path": "data/tweets.js/tweet/extended_entities/media/url",
+  "top5": [
+   14,
+   "16b",
+   "11a",
+   9,
+   4
+  ]
+ },
+ {
+  "id": "instagram_269",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "logged_information/past_instagram_insights/content_interactions.json/organic_insights_interactions/string_map_data/Content Interactions/href",
+  "top5": [
+   4,
+   "11a",
+   8,
+   7,
+   3
+  ]
+ },
+ {
+  "id": "instagram_270",
+  "part": 2,
+  "platform": "Instagram",
+  "path": "preferences/feed/unfollowed_profiles.json/label_values/value",
+  "top5": [
+   7,
+   8,
+   "6a",
+   3,
+   1
+  ]
+ },
+ {
+  "id": "x_271",
+  "part": 2,
+  "platform": "X",
+  "path": "data/tweets.js/tweet/source",
+  "top5": [
+   2,
+   3,
+   1,
+   "6a",
+   "6b"
   ]
  },
  {
   "id": "instagram_272",
   "part": 2,
   "platform": "Instagram",
-  "path": "logged_information/past_instagram_insights/content_interactions.json/organic_insights_interactions/string_map_data/Interacciones con el contenido/value",
+  "path": "logged_information/past_instagram_insights/videos.json/organic_insights_videos/title",
   "top5": [
-   4,
-   11,
-   8,
-   1,
-   2
+   14,
+   "16a",
+   "11b",
+   9,
+   8
   ]
  },
  {
   "id": "instagram_273",
   "part": 2,
   "platform": "Instagram",
-  "path": "personal_information/personal_information/professional_information.json/profile_business/string_map_data/Objetivos del negocio/value",
+  "path": "preferences/feed/controls.json/controls/description",
   "top5": [
-   12,
-   6,
-   5,
-   7,
-   8
+   "6a",
+   "6b",
+   1,
+   2,
+   5
   ]
  },
  {
-  "id": "instagram_274",
+  "id": "facebook_274",
   "part": 2,
-  "platform": "Instagram",
-  "path": "your_facebook_activity/groups/your_settings_for_groups_tab.json/label_values/dict",
+  "platform": "Facebook",
+  "path": "your_facebook_activity/groups/your_group_warnings.json/member_warnings/group_name",
   "top5": [
-   6,
-   7,
    8,
+   7,
    4,
-   1
+   "6b",
+   3
   ]
  },
  {
-  "id": "instagram_275",
+  "id": "facebook_275",
   "part": 2,
-  "platform": "Instagram",
-  "path": "your_instagram_activity/media/recently_deleted_content.json/ig_recently_deleted_media/media/media_metadata/video_metadata/music_genre",
+  "platform": "Facebook",
+  "path": "history/search-history.json/titleUrl",
   "top5": [
-   8,
-   11,
-   3,
+   15,
+   "11a",
+   4,
    1,
    2
   ]
@@ -3787,103 +3783,103 @@ const ITEMS = [
   "id": "instagram_276",
   "part": 2,
   "platform": "Instagram",
-  "path": "logged_information/past_instagram_insights/audience_insights.json/organic_insights_audience/string_map_data/Overall followers/href",
+  "path": "logged_information/past_instagram_insights/profiles_reached.json/organic_insights_reach/string_map_data/Intervalo de fechas/value",
   "top5": [
+   4,
+   "11a",
+   8,
    7,
-   4,
-   8,
-   6,
-   1
+   3
   ]
  },
  {
-  "id": "instagram_277",
+  "id": "tiktok_277",
   "part": 2,
-  "platform": "Instagram",
-  "path": "logged_information/past_instagram_insights/content_interactions.json/organic_insights_interactions/string_map_data/Live Video Interactions/value",
+  "platform": "TikTok",
+  "path": "TikTok Shop/Order History/OrderHistories/$NUMBER/Receiver/Name",
   "top5": [
-   4,
+   "6b",
+   "16a",
+   "11a",
    8,
-   11,
+   15
+  ]
+ },
+ {
+  "id": "facebook_278",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "preferences/preferences/login_alerts_settings.json/fbid",
+  "top5": [
+   5,
    1,
-   2
-  ]
- },
- {
-  "id": "instagram_278",
-  "part": 2,
-  "platform": "Instagram",
-  "path": "security_and_login_information/login_and_profile_creation/last_known_location.json/account_history_imprecise_last_known_location/string_map_data/Imprecise latitude/value",
-  "top5": [
-   10,
    2,
-   1,
-   4,
-   6
+   "6a",
+   4
   ]
  },
  {
   "id": "instagram_279",
   "part": 2,
   "platform": "Instagram",
-  "path": "your_instagram_activity/threads/pending_follow_requests.json/text_post_app_text_post_app_follow_requests_sent/string_list_data/href",
+  "path": "personal_information/personal_information/personal_information.json/profile_user/string_map_data/PresentaciÃ³n/value",
   "top5": [
-   7,
-   8,
-   4,
-   1,
-   2
+   12,
+   "6b",
+   5,
+   14,
+   "16b"
   ]
  },
  {
   "id": "instagram_280",
   "part": 2,
   "platform": "Instagram",
-  "path": "user_data_tiktok.json/Profile/Profile Info/ProfileMap/userName",
+  "path": "personal_information/profile_information/rising_fan_badges_you've_received.json/label_values/value",
   "top5": [
-   5,
+   "6b",
+   4,
+   8,
    1,
-   6,
-   3,
-   7
+   2
   ]
  },
  {
   "id": "instagram_281",
   "part": 2,
   "platform": "Instagram",
-  "path": "personal_information/other_personal_information/emails_we_sent_you.json/label_values/label",
+  "path": "your_instagram_activity/messages/inbox/$USERNAME/message.json/messages/call_duration",
   "top5": [
+   4,
    13,
-   14,
-   15,
-   4,
-   3
-  ]
- },
- {
-  "id": "instagram_282",
-  "part": 2,
-  "platform": "Instagram",
-  "path": "logged_information/past_instagram_insights/posts.json/organic_insights_posts/media_map_data/Imagen en miniatura de archivo multimedia/media_metadata/photo_metadata/exif_data/longitude",
-  "top5": [
    2,
-   10,
-   4,
+   15,
+   7
+  ]
+ },
+ {
+  "id": "facebook_282",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "your_facebook_activity/messages/your_chat_settings_on_web.json/label_values/value",
+  "top5": [
+   "6a",
+   "6b",
    1,
+   2,
    3
   ]
  },
  {
-  "id": "instagram_283",
+  "id": "facebook_283",
   "part": 2,
-  "platform": "Instagram",
-  "path": "logged_information/past_instagram_insights/profiles_reached.json/organic_insights_reach/string_map_data/External link taps delta/href",
+  "platform": "Facebook",
+  "path": "your_facebook_activity/dating/your_dating_preferences.json/dating_preferences_v2/dating_intents",
   "top5": [
-   4,
-   11,
+   "6b",
    8,
    7,
+   4,
    1
   ]
  },
@@ -3891,64 +3887,64 @@ const ITEMS = [
   "id": "instagram_284",
   "part": 2,
   "platform": "Instagram",
-  "path": "user_data_tiktok.json/Profile/Profile Info/ProfileMap/profileVideo",
+  "path": "connections/followers_and_following/hide_story_from.json/relationships_hide_stories_from/title",
   "top5": [
-   14,
-   12,
-   6,
+   "6a",
+   7,
    8,
-   7
+   3,
+   1
   ]
  },
  {
   "id": "instagram_285",
   "part": 2,
   "platform": "Instagram",
-  "path": "ig/your_instagram_activity/comments/post_comments_1.json/string_map_data/Comment/value",
+  "path": "meta-2025-Dec-05-01-59-38/$USERNAME/message.json/magic_words",
   "top5": [
+   13,
    14,
-   9,
-   8,
    15,
-   1
+   9,
+   "16b"
   ]
  },
  {
   "id": "instagram_286",
   "part": 2,
   "platform": "Instagram",
-  "path": "security_and_login_information/login_and_profile_creation/login_activity.json/account_history_login_history/string_map_data/Cookienaam/href",
+  "path": "your_facebook_activity/groups/chat_invites_received.json/label_values/label",
   "top5": [
-   1,
-   2,
+   7,
+   8,
    4,
-   10,
-   3
+   "11a",
+   15
   ]
  },
  {
   "id": "instagram_287",
   "part": 2,
   "platform": "Instagram",
-  "path": "security_and_login_information/login_and_profile_creation/signup_details.json/account_history_registration_info/string_map_data/Device/timestamp",
+  "path": "connections/followers_and_following/custom_lists.json/relationships_custom_lists/string_map_data/Nombre/timestamp",
   "top5": [
-   2,
-   1,
-   5,
+   7,
+   8,
+   "6a",
    3,
-   4
+   "16a"
   ]
  },
  {
-  "id": "instagram_288",
+  "id": "tiktok_288",
   "part": 2,
-  "platform": "Instagram",
-  "path": "logged_information/past_instagram_insights/content_interactions.json/organic_insights_interactions/string_map_data/Reels interactions/timestamp",
+  "platform": "TikTok",
+  "path": "Likes and Favorites/Favorite Videos/FavoriteVideoList/Date",
   "top5": [
    8,
-   14,
-   11,
-   4,
+   "11b",
+   "11a",
+   15,
    1
   ]
  },
@@ -3956,1443 +3952,143 @@ const ITEMS = [
   "id": "instagram_289",
   "part": 2,
   "platform": "Instagram",
-  "path": "your_instagram_activity/comments/hype.json/comments_story_comments/string_map_data/Media Owner/value",
+  "path": "user_data_tiktok.json/Comment/Comments/CommentsList/url",
   "top5": [
    14,
+   "16b",
    9,
-   8,
-   11,
-   15
+   "11b",
+   "11a"
   ]
  },
  {
   "id": "instagram_290",
   "part": 2,
   "platform": "Instagram",
-  "path": "ig/connections/contacts/synced_contacts.json/contacts_contact_info/string_map_data/Contact Information/value",
+  "path": "security_and_login_information/login_and_profile_creation/logout_activity.json/account_history_logout_history/string_map_data/Agente del usuario/timestamp",
   "top5": [
-   7,
-   6,
-   3,
-   4,
-   11
-  ]
- },
- {
-  "id": "instagram_291",
-  "part": 2,
-  "platform": "Instagram",
-  "path": "your_instagram_activity/monetization/eligibility.json/monetization_eligibility/string_map_data/Product Name/value",
-  "top5": [
-   6,
-   4,
    1,
    2,
-   3
+   4,
+   "6a",
+   7
   ]
  },
  {
-  "id": "instagram_292",
+  "id": "tiktok_291",
   "part": 2,
-  "platform": "Instagram",
-  "path": "personal_information/autofill_information/autofill_information.json/ig_autofill_data/address_line2",
+  "platform": "TikTok",
+  "path": "TikTok Live/Watch Live History/WatchLiveMap/$NUMBER/Comments/RawTime",
   "top5": [
-   6,
-   5,
-   3,
+   14,
+   "11b",
+   "16b",
+   15,
+   9
+  ]
+ },
+ {
+  "id": "facebook_292",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "your_facebook_activity/other_activity/your_recently_followed_history.json/label_values/vec/dict/label",
+  "top5": [
+   7,
+   8,
    4,
-   11
+   2,
+   1
   ]
  },
  {
   "id": "instagram_293",
   "part": 2,
   "platform": "Instagram",
-  "path": "personal_information/information_about_you/locations_of_interest.json/media",
+  "path": "user_data_tiktok.json/App Settings/Settings/SettingsMap/Content Preferences/Keyword filters for videos in Following feed",
   "top5": [
-   8,
-   10,
-   6,
-   7,
-   4
-  ]
- },
- {
-  "id": "instagram_294",
-  "part": 2,
-  "platform": "Instagram",
-  "path": "logged_information/past_instagram_insights/content_interactions.json/organic_insights_interactions/string_map_data/Reels saves/href",
-  "top5": [
-   8,
-   11,
+   "6a",
+   "6b",
    4,
-   7,
-   14
+   "11a",
+   8
   ]
  },
  {
-  "id": "instagram_295",
+  "id": "facebook_294",
   "part": 2,
-  "platform": "Instagram",
-  "path": "ig/apps_and_websites_off_of_instagram/apps_and_websites/your_activity_off_meta_technologies_settings.json/label_values/dict",
+  "platform": "Facebook",
+  "path": "preferences/preferences/your_video_accessibility_settings.json/media",
   "top5": [
-   3,
-   6,
-   1,
+   "6a",
    2,
-   4
+   4,
+   5,
+   "16a"
+  ]
+ },
+ {
+  "id": "facebook_295",
+  "part": 2,
+  "platform": "Facebook",
+  "path": "your_facebook_activity/posts/your_posts__check_ins__photos_and_videos.json/attachments/data/life_event/description",
+  "top5": [
+   14,
+   "16b",
+   "11b",
+   9,
+   8
   ]
  },
  {
   "id": "instagram_296",
   "part": 2,
   "platform": "Instagram",
-  "path": "connections/contacts/synced_contacts.json/contacts_contact_info/string_map_data/Last Name/href",
+  "path": "user_data_tiktok.json/Tiktok Live/Watch Live History/WatchLiveMap/$NUMBER/Comments/CommentTime",
   "top5": [
-   7,
-   3,
-   6,
-   5,
-   8
+   14,
+   "16a",
+   "11b",
+   15,
+   1
   ]
  },
  {
   "id": "instagram_297",
   "part": 2,
   "platform": "Instagram",
-  "path": "logged_information/past_instagram_insights/posts.json/organic_insights_posts/media_map_data/Media Thumbnail/media_metadata/photo_metadata/exif_data/longitude",
+  "path": "logged_information/location/your_privacy_jurisdiction.json/label_values/vec/value",
   "top5": [
+   "6a",
+   "6b",
    10,
-   2,
-   4,
-   11,
-   8
+   1,
+   2
   ]
  },
  {
   "id": "instagram_298",
   "part": 2,
   "platform": "Instagram",
-  "path": "connections/friends/your_post_audiences.json/label_values/label",
+  "path": "personal_information/personal_information/personal_information.json/profile_user/string_map_data/MÃºsica en el perfil/timestamp",
   "top5": [
-   7,
-   6,
+   "6b",
    8,
-   4,
-   1
+   5,
+   "6a",
+   2
   ]
  },
  {
   "id": "instagram_299",
   "part": 2,
   "platform": "Instagram",
-  "path": "logged_information/past_instagram_insights/audience_insights.json/organic_insights_audience/string_map_data/Total follower percentage for men/timestamp",
+  "path": "personal_information/device_information/camera_information.json/devices_camera/string_map_data/VersiÃ³n de seguimiento de rostros/href",
   "top5": [
-   4,
-   7,
-   8,
-   11,
-   3
-  ]
- },
- {
-  "id": "tiktok_300",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Video/Videos/VideoList/Likes",
-  "top5": [
-   8,
-   11,
-   7,
-   3,
-   1
-  ]
- },
- {
-  "id": "tiktok_301",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Profile And Settings/Off TikTok Activity/OffTikTokActivityDataList/TimeStamp",
-  "top5": [
-   4,
    2,
    1,
    3,
-   10
-  ]
- },
- {
-  "id": "tiktok_302",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Your Activity/Share History/ShareHistoryList/Date",
-  "top5": [
-   14,
-   8,
-   11,
-   7,
-   15
-  ]
- },
- {
-  "id": "tiktok_303",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "TikTok Shop/Order History/OrderHistories/$NUMBER/Products/product_name",
-  "top5": [
-   8,
-   4,
-   11,
-   1,
-   2
-  ]
- },
- {
-  "id": "tiktok_304",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Your Activity/Favorite Effects/FavoriteEffectsList/EffectLink",
-  "top5": [
-   8,
-   6,
-   4,
-   11,
-   1
-  ]
- },
- {
-  "id": "tiktok_305",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Activity/Search History/SearchList/SearchTerm",
-  "top5": [
-   15,
-   11,
-   8,
-   4,
-   14
-  ]
- },
- {
-  "id": "tiktok_306",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Your Activity/Like List/ItemFavoriteList/link",
-  "top5": [
-   8,
-   11,
-   7,
-   3,
-   4
-  ]
- },
- {
-  "id": "tiktok_307",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "TikTok Shop/Order History/OrderHistories/$NUMBER/Receiver/Name",
-  "top5": [
-   5,
-   6,
-   7,
-   8,
-   9
-  ]
- },
- {
-  "id": "tiktok_308",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Your Activity/Login History/LoginHistoryList/DeviceModel",
-  "top5": [
-   2,
-   1,
-   4,
-   10,
-   3
-  ]
- },
- {
-  "id": "tiktok_309",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "TikTok Shop/Order History/OrderHistories/$NUMBER/Receiver/Address",
-  "top5": [
-   6,
-   5,
-   1,
-   2,
-   4
-  ]
- },
- {
-  "id": "tiktok_310",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Activity/Share History/ShareHistoryList/Method",
-  "top5": [
-   8,
-   14,
-   7,
-   3,
-   1
-  ]
- },
- {
-  "id": "tiktok_311",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Your Activity/Status/Status List/DID",
-  "top5": [
-   14,
-   12,
-   8,
-   7,
-   11
-  ]
- },
- {
-  "id": "tiktok_312",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Your Activity/Purchases/SendGifts/SendGifts/Date",
-  "top5": [
-   4,
-   8,
-   11,
-   7,
-   3
-  ]
- },
- {
-  "id": "tiktok_313",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "App Settings/Settings/SettingsMap/Push Notification/New Fans",
-  "top5": [
-   6,
-   1,
-   2,
-   3,
-   4
-  ]
- },
- {
-  "id": "tiktok_314",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Your Activity/Login History/LoginHistoryList/Date",
-  "top5": [
-   1,
-   2,
-   10,
-   4,
-   3
-  ]
- },
- {
-  "id": "tiktok_315",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "App Settings/Settings/SettingsMap/Who Can Duet With Me",
-  "top5": [
-   6,
-   7,
-   3,
-   4,
-   1
-  ]
- },
- {
-  "id": "tiktok_316",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Your Activity/Status/Status List/Resolution",
-  "top5": [
-   14,
-   9,
-   12,
-   8,
-   7
-  ]
- },
- {
-  "id": "tiktok_317",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Activity/Login History/LoginHistoryList/DeviceModel",
-  "top5": [
-   2,
-   1,
-   4,
-   11,
-   15
-  ]
- },
- {
-  "id": "tiktok_318",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "TikTok Shop/Shopping Cart List/ShoppingCart/CreateTime",
-  "top5": [
-   8,
-   4,
-   1,
-   2,
-   6
-  ]
- },
- {
-  "id": "tiktok_319",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Your Activity/Most Recent Location Data/LocationData/GpsData",
-  "top5": [
-   10,
-   2,
-   1,
-   4,
-   11
-  ]
- },
- {
-  "id": "tiktok_320",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Activity/Like List/ItemFavoriteList/link",
-  "top5": [
-   8,
-   11,
-   7,
-   3,
-   1
-  ]
- },
- {
-  "id": "tiktok_321",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Likes and Favorites/Favorite Location/FavoriteLocationList",
-  "top5": [
-   8,
-   6,
-   7,
-   11,
-   1
-  ]
- },
- {
-  "id": "tiktok_322",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Post/Posts/VideoList/AddYoursText",
-  "top5": [
-   14,
-   9,
-   8,
-   15,
-   11
-  ]
- },
- {
-  "id": "tiktok_323",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Your Activity/Activity Summary/ActivitySummaryMap/note",
-  "top5": [
-   12,
-   14,
-   13,
-   6,
-   8
-  ]
- },
- {
-  "id": "tiktok_324",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Post/Recently Deleted Posts/PostList",
-  "top5": [
-   14,
-   13,
-   12,
-   8,
-   4
-  ]
- },
- {
-  "id": "tiktok_325",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "TikTok Shop/Order History/OrderHistories/$NUMBER/logistics_provider",
-  "top5": [
-   8,
-   4,
-   6,
-   1,
-   2
-  ]
- },
- {
-  "id": "tiktok_326",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Profile And Settings/Profile Info/ProfileMap/profilePhoto",
-  "top5": [
-   6,
-   5,
-   12,
-   1,
-   3
-  ]
- },
- {
-  "id": "tiktok_327",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Activity/Login History/LoginHistoryList/IP",
-  "top5": [
-   1,
-   2,
-   4,
-   10,
-   3
-  ]
- },
- {
-  "id": "tiktok_328",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Profile/Autofill/State",
-  "top5": [
-   6,
-   5,
-   3,
-   1,
-   4
-  ]
- },
- {
-  "id": "tiktok_329",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Profile/Autofill/Address",
-  "top5": [
-   6,
-   5,
-   1,
-   2,
-   4
-  ]
- },
- {
-  "id": "tiktok_330",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Profile/Profile Info/ProfileMap/bioDescription",
-  "top5": [
-   12,
-   6,
-   14,
-   8,
-   5
-  ]
- },
- {
-  "id": "tiktok_331",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Comment/Comments/CommentsList/comment",
-  "top5": [
-   14,
-   8,
-   11,
-   15,
-   7
-  ]
- },
- {
-  "id": "tiktok_332",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Post/Posts/VideoList/WhoCanView",
-  "top5": [
-   6,
-   14,
-   7,
-   11,
-   15
-  ]
- },
- {
-  "id": "tiktok_333",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Your Activity/Share History/ShareHistoryList/Link",
-  "top5": [
-   14,
-   8,
-   15,
-   11,
-   3
-  ]
- },
- {
-  "id": "tiktok_334",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Profile/Profile Info/ProfileMap/profileVideo",
-  "top5": [
-   14,
-   12,
-   3,
-   7,
-   8
-  ]
- },
- {
-  "id": "tiktok_335",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "App Settings/Settings/SettingsMap/Content Preferences/Keyword filters for videos in Following feed",
-  "top5": [
-   6,
-   8,
-   4,
-   11,
-   1
-  ]
- },
- {
-  "id": "tiktok_336",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Your Activity/Following/IsFastLane",
-  "top5": [
-   7,
-   8,
-   4,
-   11,
-   3
-  ]
- },
- {
-  "id": "tiktok_337",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Your Activity/Status/Status List/IDFV",
-  "top5": [
-   2,
-   1,
-   4,
-   10,
-   6
-  ]
- },
- {
-  "id": "tiktok_338",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Your Activity/Favorite Hashtags/FavoriteHashtagList",
-  "top5": [
-   8,
-   6,
-   7,
-   11,
-   15
-  ]
- },
- {
-  "id": "tiktok_339",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Video/RecentlyDeletedPosts/PostList/Likes",
-  "top5": [
-   8,
-   4,
-   11,
-   14,
-   1
-  ]
- },
- {
-  "id": "tiktok_340",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Activity/Video Browsing History/VideoList/Date",
-  "top5": [
-   11,
-   8,
-   4,
-   2,
-   1
-  ]
- },
- {
-  "id": "tiktok_341",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Likes and Favorites/Favorite Hashtags/FavoriteHashtagList/Link",
-  "top5": [
-   8,
-   6,
-   11,
-   15,
-   7
-  ]
- },
- {
-  "id": "tiktok_342",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Activity/Activity Summary/ActivitySummaryMap/note",
-  "top5": [
-   12,
-   14,
-   13,
-   15,
-   11
-  ]
- },
- {
-  "id": "tiktok_343",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "App Settings/Settings/SettingsMap/Who Can View Videos I Liked",
-  "top5": [
-   6,
-   1,
-   5,
-   2,
-   4
-  ]
- },
- {
-  "id": "tiktok_344",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "App Settings/Settings/SettingsMap/Allow Reuse of Content",
-  "top5": [
-   6,
-   3,
-   1,
-   2,
-   4
-  ]
- },
- {
-  "id": "tiktok_345",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Your Activity/Favorite Videos/App",
-  "top5": [
-   8,
-   11,
-   4,
-   1,
-   2
-  ]
- },
- {
-  "id": "tiktok_346",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Location Review/Location Reviews/ReviewsList/Likes",
-  "top5": [
-   8,
-   11,
-   7,
-   3,
-   1
-  ]
- },
- {
-  "id": "tiktok_347",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "TikTok Live/Watch Live History/WatchLiveMap/$NUMBER/Comments/CommentTime",
-  "top5": [
-   11,
-   8,
-   4,
-   15,
-   14
-  ]
- },
- {
-  "id": "tiktok_348",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "Poi Review/POI Review/ReviewsList/ReviewText",
-  "top5": [
-   14,
-   8,
-   12,
-   11,
-   15
-  ]
- },
- {
-  "id": "tiktok_349",
-  "part": 2,
-  "platform": "TikTok",
-  "path": "App Settings/Settings/SettingsMap/Suggest your account to people who open or send links to you",
-  "top5": [
-   6,
-   5,
-   7,
-   8,
-   1
-  ]
- },
- {
-  "id": "x_350",
-  "part": 2,
-  "platform": "X",
-  "path": "data/message-event.js/messageEvent/conversationId",
-  "top5": [
-   13,
-   14,
-   15,
-   7,
-   3
-  ]
- },
- {
-  "id": "x_351",
-  "part": 2,
-  "platform": "X",
-  "path": "data/tweets.js/tweet/extended_entities/media/additional_media_info/embeddable",
-  "top5": [
-   14,
-   9,
-   8,
-   4,
-   11
-  ]
- },
- {
-  "id": "x_352",
-  "part": 2,
-  "platform": "X",
-  "path": "data/direct-messages.js/dmConversation/messages/messageCreate/senderId",
-  "top5": [
-   13,
-   1,
-   2,
-   3,
-   7
-  ]
- },
- {
-  "id": "x_353",
-  "part": 2,
-  "platform": "X",
-  "path": "data/direct-messages-group.js/dmConversation/conversationId",
-  "top5": [
-   13,
-   14,
-   7,
-   3,
-   1
-  ]
- },
- {
-  "id": "x_354",
-  "part": 2,
-  "platform": "X",
-  "path": "data/ad-impressions.js/ad/adsUserData/adImpressions/impressions/publisherInfo/screenName",
-  "top5": [
-   11,
-   8,
-   4,
-   15,
-   3
-  ]
- },
- {
-  "id": "x_355",
-  "part": 2,
-  "platform": "X",
-  "path": "data/personalization.js/p13nData/demographics/genderInfo/gender",
-  "top5": [
-   5,
-   6,
-   4,
-   1,
-   2
-  ]
- },
- {
-  "id": "x_356",
-  "part": 2,
-  "platform": "X",
-  "path": "data/ad-online-conversions-attributed.js/ad/adsUserData/attributedOnlineConversions/conversions/additionalParameters/currency",
-  "top5": [
-   4,
-   1,
-   2,
-   3,
-   11
-  ]
- },
- {
-  "id": "x_357",
-  "part": 2,
-  "platform": "X",
-  "path": "data/community-note-rating.js/communityNoteRating/userId",
-  "top5": [
-   8,
-   7,
-   4,
-   11,
-   15
-  ]
- },
- {
-  "id": "x_358",
-  "part": 2,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/periscopeBroadcastMetadata/files/fileName",
-  "top5": [
-   14,
-   9,
-   8,
-   4,
-   11
-  ]
- },
- {
-  "id": "x_359",
-  "part": 2,
-  "platform": "X",
-  "path": "data/periscope-account-information.js",
-  "top5": [
-   5,
-   6,
-   1,
-   3,
-   4
-  ]
- },
- {
-  "id": "x_360",
-  "part": 2,
-  "platform": "X",
-  "path": "data/app.js/app/appNames",
-  "top5": [
-   3,
-   6,
-   4,
-   1,
-   2
-  ]
- },
- {
-  "id": "x_361",
-  "part": 2,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/keyRegistry/files/count",
-  "top5": [
-   2,
-   1,
-   4,
-   3,
-   5
-  ]
- },
- {
-  "id": "x_362",
-  "part": 2,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/deletedTweetHeaders/files/globalName",
-  "top5": [
-   14,
-   11,
-   8,
-   4,
-   1
-  ]
- },
- {
-  "id": "x_363",
-  "part": 2,
-  "platform": "X",
-  "path": "data/ad-impressions.js/ad/adsUserData/adImpressions/impressions/advertiserInfo/screenName",
-  "top5": [
-   11,
-   4,
-   8,
-   1,
-   2
-  ]
- },
- {
-  "id": "x_364",
-  "part": 2,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/communityNote/files/count",
-  "top5": [
-   4,
-   8,
-   14,
-   7,
-   1
-  ]
- },
- {
-  "id": "x_365",
-  "part": 2,
-  "platform": "X",
-  "path": "data/ad-impressions.js",
-  "top5": [
-   11,
-   4,
-   8,
-   2,
-   10
-  ]
- },
- {
-  "id": "x_366",
-  "part": 2,
-  "platform": "X",
-  "path": "data/personalization.js/p13nData/interests/audienceAndAdvertisers/doNotReachAdvertisers",
-  "top5": [
-   6,
-   8,
-   4,
-   1,
-   2
-  ]
- },
- {
-  "id": "x_367",
-  "part": 2,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/ipAudit/files/globalName",
-  "top5": [
-   2,
-   1,
-   10,
-   4,
-   3
-  ]
- },
- {
-  "id": "x_368",
-  "part": 2,
-  "platform": "X",
-  "path": "data/key-registry.js/keyRegistryData/registeredDevices/deviceMetadataList/registrationToken",
-  "top5": [
-   2,
-   1,
-   4,
-   3,
-   10
-  ]
- },
- {
-  "id": "x_369",
-  "part": 2,
-  "platform": "X",
-  "path": "data/tweets.js/tweet/withheld_copyright",
-  "top5": [
-   14,
-   4,
-   11,
-   15,
-   8
-  ]
- },
- {
-  "id": "x_370",
-  "part": 2,
-  "platform": "X",
-  "path": "data/ad-online-conversions-attributed.js/ad/adsUserData/attributedOnlineConversions/conversions/conversionUrl",
-  "top5": [
-   4,
-   8,
-   11,
-   3,
-   1
-  ]
- },
- {
-  "id": "x_371",
-  "part": 2,
-  "platform": "X",
-  "path": "data/deleted-tweets.js/tweet/edit_info/initial/editableUntil",
-  "top5": [
-   14,
-   11,
-   8,
-   9,
-   3
-  ]
- },
- {
-  "id": "x_372",
-  "part": 2,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/periscopeBroadcastMetadata/files/globalName",
-  "top5": [
-   14,
-   9,
-   8,
-   11,
-   3
-  ]
- },
- {
-  "id": "x_373",
-  "part": 2,
-  "platform": "X",
-  "path": "data/tweets.js/tweet/extended_entities/media/sizes/medium/w",
-  "top5": [
-   14,
-   9,
-   11,
-   8,
-   15
-  ]
- },
- {
-  "id": "x_374",
-  "part": 2,
-  "platform": "X",
-  "path": "data/device-token.js",
-  "top5": [
-   2,
-   1,
-   4,
-   3,
-   10
-  ]
- },
- {
-  "id": "x_375",
-  "part": 2,
-  "platform": "X",
-  "path": "data/ad-online-conversions-attributed.js/ad/adsUserData/attributedOnlineConversions/conversions/additionalParameters/conversionId",
-  "top5": [
-   4,
-   8,
-   11,
-   3,
-   1
-  ]
- },
- {
-  "id": "x_376",
-  "part": 2,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/protectedHistory/files/globalName",
-  "top5": [
-   13,
-   14,
-   12,
-   5,
-   6
-  ]
- },
- {
-  "id": "x_377",
-  "part": 2,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/directMessageMute/files/globalName",
-  "top5": [
-   6,
-   7,
-   1,
-   2,
-   4
-  ]
- },
- {
-  "id": "x_378",
-  "part": 2,
-  "platform": "X",
-  "path": "data/device-token.js/deviceToken/lastSeenAt",
-  "top5": [
-   2,
-   1,
-   4,
-   10,
-   3
-  ]
- },
- {
-  "id": "x_379",
-  "part": 2,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/productSet/files/globalName",
-  "top5": [
-   6,
-   8,
-   7,
-   3,
-   1
-  ]
- },
- {
-  "id": "x_380",
-  "part": 2,
-  "platform": "X",
-  "path": "data/periscope-comments-made-by-user.js",
-  "top5": [
-   14,
-   13,
-   8,
-   15,
-   7
-  ]
- },
- {
-  "id": "x_381",
-  "part": 2,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/following/files/count",
-  "top5": [
-   7,
-   8,
-   4,
-   6,
-   1
-  ]
- },
- {
-  "id": "x_382",
-  "part": 2,
-  "platform": "X",
-  "path": "data/ad-impressions.js/ad/adsUserData/adImpressions/impressions/matchedTargetingCriteria/targetingType",
-  "top5": [
-   4,
-   11,
-   8,
-   1,
-   2
-  ]
- },
- {
-  "id": "x_383",
-  "part": 2,
-  "platform": "X",
-  "path": "data/tweetdeck.js/deck/columns/title",
-  "top5": [
-   6,
-   12,
-   14,
-   15,
-   1
-  ]
- },
- {
-  "id": "x_384",
-  "part": 2,
-  "platform": "X",
-  "path": "data/direct-message-group-headers.js/dmConversation/conversationId",
-  "top5": [
-   13,
-   7,
-   3,
-   1,
-   2
-  ]
- },
- {
-  "id": "x_385",
-  "part": 2,
-  "platform": "X",
-  "path": "data/periscope-expired-broadcasts.js",
-  "top5": [
-   14,
-   8,
-   10,
-   11,
-   15
-  ]
- },
- {
-  "id": "x_386",
-  "part": 2,
-  "platform": "X",
-  "path": "data/note-tweet.js/noteTweet/core/urls",
-  "top5": [
-   14,
-   8,
-   15,
-   11,
-   7
-  ]
- },
- {
-  "id": "x_387",
-  "part": 2,
-  "platform": "X",
-  "path": "data/direct-messages.js/dmConversation/messages/messageCreate/urls/url",
-  "top5": [
-   13,
-   14,
-   15,
-   11,
-   7
-  ]
- },
- {
-  "id": "x_388",
-  "part": 2,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/productSet/files/fileName",
-  "top5": [
-   6,
-   14,
-   5,
-   3,
-   1
-  ]
- },
- {
-  "id": "x_389",
-  "part": 2,
-  "platform": "X",
-  "path": "data/commerce-catalog.js",
-  "top5": [
-   6,
-   14,
-   8,
-   1,
-   3
-  ]
- },
- {
-  "id": "x_390",
-  "part": 2,
-  "platform": "X",
-  "path": "data/tweet-headers.js/tweet/tweet_id",
-  "top5": [
-   14,
-   11,
-   4,
-   9,
-   1
-  ]
- },
- {
-  "id": "x_391",
-  "part": 2,
-  "platform": "X",
-  "path": "data/manifest.js/dataTypes/accountSuspension/files/fileName",
-  "top5": [
-   4,
-   1,
-   2,
-   3,
-   7
-  ]
- },
- {
-  "id": "x_392",
-  "part": 2,
-  "platform": "X",
-  "path": "data/tweets.js/tweet/withheld_in_countries",
-  "top5": [
-   4,
-   11,
-   1,
-   2,
-   3
-  ]
- },
- {
-  "id": "x_393",
-  "part": 2,
-  "platform": "X",
-  "path": "data/device-token.js/deviceToken/clientApplicationId",
-  "top5": [
-   2,
-   3,
-   1,
-   4,
-   10
-  ]
- },
- {
-  "id": "x_394",
-  "part": 2,
-  "platform": "X",
-  "path": "data/connected-application.js/connectedApplication/organization/termsAndConditionsUrl",
-  "top5": [
-   3,
-   1,
-   2,
-   4,
-   6
-  ]
- },
- {
-  "id": "x_395",
-  "part": 2,
-  "platform": "X",
-  "path": "data/tweets.js/tweet/entities/media/sizes/large/h",
-  "top5": [
-   14,
-   9,
-   15,
-   11,
-   8
-  ]
- },
- {
-  "id": "x_396",
-  "part": 2,
-  "platform": "X",
-  "path": "data/deleted-tweets.js/tweet/edit_info/initial/isEditEligible",
-  "top5": [
-   14,
-   9,
-   8,
-   4,
-   1
-  ]
- },
- {
-  "id": "x_397",
-  "part": 2,
-  "platform": "X",
-  "path": "data/direct-messages.js/dmConversation/messages/welcomeMessageCreate/senderId",
-  "top5": [
-   13,
-   7,
-   1,
-   2,
-   4
-  ]
- },
- {
-  "id": "x_398",
-  "part": 2,
-  "platform": "X",
-  "path": "data/ad-online-conversions-attributed.js/ad/adsUserData/attributedOnlineConversions/conversions/conversionTime",
-  "top5": [
-   4,
-   11,
-   3,
-   1,
-   2
-  ]
- },
- {
-  "id": "x_399",
-  "part": 2,
-  "platform": "X",
-  "path": "data/ip-audit.js/ipAudit/accountId",
-  "top5": [
-   1,
-   2,
-   4,
-   5,
-   3
+   "6a",
+   "6b"
   ]
  }
 ];
@@ -5402,7 +4098,7 @@ const ITEMS = [
 const GROUPS = {
  "Service-provider-related data": "Data the platform records automatically about how its systems are used. These are technical and analytical records, not things the user chose to share.",
  "User-related data: semantically specified": "Data about the user stored in fixed, predefined fields, so each value has a set meaning (for example a birthdate field or a list of followers). This sets it apart from free text and media, where a person decides what the content is.",
- "User-related data: semantically unspecified": "Data where the platform only provides an empty container (a text field, a JSON string or an HTML block) and a person decides what goes in it: usually the user, in category 16 someone else. You need to read, watch or listen to it to know what it means. It covers both text and media: photos, videos and voice notes.",
+ "User-related data: semantically unspecified": "Data where the platform only provides an empty container (a text field, a JSON string or an HTML block) and a person decides what goes in it: the user. You need to read, watch or listen to it to know what it means. It covers both text and media: photos, videos and voice notes.",
 };
 const cat = Object.fromEntries(CATEGORIES.map(c => [c[0], c]));
 const answers = {};   // id -> {label, viaNone, rationale}
@@ -5431,16 +4127,19 @@ function addHover(el, id) {
   el.addEventListener("blur", hideTip);
 }
 
-const KEY = "ddp_annotation_v2";   // v2: codebook 03122026 (labels 6a, 6b, 16, 17)
+const KEY = "ddp_annotation_v3";   // v3: codebook 09122026 (labels 6a, 6b, 11a, 11b, 16a, 16b); saved answers of v2 use other labels
 function persist() { try { localStorage.setItem(KEY, JSON.stringify({name:$("name").value, i, answers})); } catch (e) {} }
 function choose(label, viaNone) {
   const a = answers[ITEMS[i].id] || (answers[ITEMS[i].id] = {});
-  a.label = label; a.viaNone = viaNone; a.cannot = false; a.cannotReason = undefined; persist();
+  a.label = label; a.viaNone = viaNone; a.cannot = false; a.cannotReason = undefined;
+  if (a.doubt) a.doubt.cats = a.doubt.cats.filter(c => c !== label);
+  persist();
   render(true);
 }
 
 function render(keepTable) {
   const it = ITEMS[i], a = answers[it.id] || {};
+  if (a.doubt && !a.doubt.cats) a.doubt.cats = [];   // saved by an earlier version of the page
   hideTip();
   $("progress").textContent = `Part ${it.part} of 2 · path ${i + 1} of ${ITEMS.length}`;
   const first2 = it.part === 2 && (i === 0 || ITEMS[i - 1].part === 1);
@@ -5502,6 +4201,18 @@ function render(keepTable) {
   $("extBox").hidden = !ext;
   $("extToggle").classList.toggle("sel", !!ext);
   $("extToggle").setAttribute("aria-expanded", ext ? "true" : "false");
+  $("doubtBox").hidden = !a.doubt;
+  $("doubtToggle").classList.toggle("sel", !!a.doubt);
+  $("doubtToggle").setAttribute("aria-expanded", a.doubt ? "true" : "false");
+  $("doubtText").value = a.doubt ? a.doubt.text || "" : "";
+  const dopts = $("doubtOpts"); dopts.innerHTML = "";
+  if (a.doubt) CATEGORIES.filter(c => c[0] !== a.label).forEach(c => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "opt" + (a.doubt.cats.includes(c[0]) ? " sel" : "");
+    b.textContent = c[0] + ". " + c[1];
+    b.onclick = () => { const k = a.doubt.cats.indexOf(c[0]); if (k >= 0) a.doubt.cats.splice(k, 1); else a.doubt.cats.push(c[0]); persist(); render(!$("fullTable").hidden); };
+    addHover(b, c[0]); dopts.appendChild(b);
+  });
   $("extDocs").checked = !!(ext && ext.docs);
   $("extTakeout").checked = !!(ext && ext.takeout);
   $("cannotReason").value = a.cannotReason || "";
@@ -5519,25 +4230,35 @@ $("cannotReason").addEventListener("input", saveCannot);
 function saveExt() { const a = answers[ITEMS[i].id] || (answers[ITEMS[i].id] = {});
   a.ext = $("extBox").hidden ? undefined : {docs: $("extDocs").checked, takeout: $("extTakeout").checked}; persist(); }
 $("extToggle").onclick = () => { $("extBox").hidden = !$("extBox").hidden; saveExt(); render(!$("fullTable").hidden); };
+// Doubt between categories: optional per path, next to the label you choose. a.doubt is undefined or {text}.
+function saveDoubt() { const a = answers[ITEMS[i].id] || (answers[ITEMS[i].id] = {});
+  if ($("doubtBox").hidden) a.doubt = undefined; else a.doubt = {cats: a.doubt ? a.doubt.cats : [], text: $("doubtText").value}; persist(); }
+$("doubtToggle").onclick = () => {
+  const a = answers[ITEMS[i].id] || (answers[ITEMS[i].id] = {});
+  if (!a.doubt && a.label === undefined) { alert("First choose the label you are most certain about, then say which other categories you doubt between."); return; }
+  $("doubtBox").hidden = !$("doubtBox").hidden; saveDoubt(); render(!$("fullTable").hidden); };
+$("doubtText").addEventListener("input", saveDoubt);
 $("extDocs").addEventListener("change", saveExt);
 $("extTakeout").addEventListener("change", saveExt);
-$("prev").onclick = () => { saveRationale(); saveCannot(); persist(); i--; $("fullTable").hidden = true; render(); };
+$("prev").onclick = () => { saveRationale(); saveCannot(); saveDoubt(); persist(); i--; $("fullTable").hidden = true; render(); };
 $("next").onclick = () => {
-  saveRationale(); saveCannot(); persist();
+  saveRationale(); saveCannot(); saveDoubt(); persist();
   const a = answers[ITEMS[i].id];
   if (a && a.cannot) {
     if (!(a.cannotReason || "").trim()) { alert("Please explain why you cannot decide."); return; }
   } else if (!a || a.label === undefined) { alert("Please choose a label first."); return; }
   if (!$("ratBox").hidden && !(a.rationale || "").trim()) { alert("Please write a short rationale (you chose None of the above)."); return; }
+  if (a.doubt && (a.cannot || a.label === undefined)) a.doubt = undefined;
+  if (a.doubt && (!a.doubt.cats.length || !(a.doubt.text || "").trim())) { alert("You said you doubt between several categories: click the other categories and write why you doubt, or click the button again to remove it."); return; }
   if (a.ext && !a.ext.docs && !a.ext.takeout) { alert("You said you used external sources: tick which ones, or click the button again to remove it."); return; }
   if (i < ITEMS.length - 1) { i++; $("fullTable").hidden = true; render(); window.scrollTo(0, 0); }
   else { alert("All paths done. Click 'Download results (CSV)' and email the file to nienke.visscher@bsc.es."); }
 };
 $("download").onclick = () => {
   const q = s => `"${String(s ?? "").replace(/"/g, '""')}"`;
-  const rows = [["annotator","date","id","platform","part","path","label_id","label","chosen_from_full_table","cannot_decide","llm_top5","rationale","cannot_decide_reason","external_sources","external_documentation","external_takeout","codebook"].join(",")];
+  const rows = [["annotator","date","id","platform","part","path","label_id","label","chosen_from_full_table","cannot_decide","llm_top5","rationale","cannot_decide_reason","external_sources","external_documentation","external_takeout","doubt_between_categories","doubt_categories","doubt_text","codebook"].join(",")];
   ITEMS.forEach(it => { const a = answers[it.id] || {};
-    rows.push([$("name").value.trim(), new Date().toISOString().slice(0,10), it.id, it.platform, it.part, it.path, a.label ?? "", a.label ? cat[a.label][1] : "", a.viaNone ? 1 : 0, a.cannot ? 1 : 0, it.top5.join(";"), a.rationale ?? "", a.cannotReason ?? "", a.ext ? 1 : 0, a.ext && a.ext.docs ? 1 : 0, a.ext && a.ext.takeout ? 1 : 0, CODEBOOK].map(q).join(",")); });
+    rows.push([$("name").value.trim(), new Date().toISOString().slice(0,10), it.id, it.platform, it.part, it.path, a.label ?? "", a.label ? cat[a.label][1] : "", a.viaNone ? 1 : 0, a.cannot ? 1 : 0, it.top5.join(";"), a.rationale ?? "", a.cannotReason ?? "", a.ext ? 1 : 0, a.ext && a.ext.docs ? 1 : 0, a.ext && a.ext.takeout ? 1 : 0, a.doubt ? 1 : 0, a.doubt ? a.doubt.cats.join(";") : "", a.doubt ? a.doubt.text ?? "" : "", CODEBOOK].map(q).join(",")); });
   const url = URL.createObjectURL(new Blob([rows.join("\n")], {type:"text/csv"}));
   const l = document.createElement("a"); l.href = url; const d = new Date(), pad = n => String(n).padStart(2, "0");
   const date = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;

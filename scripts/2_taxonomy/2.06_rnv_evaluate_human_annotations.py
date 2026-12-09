@@ -4,7 +4,7 @@ Evaluate the taxonomy of the test or validation set against human annotations.
   python scripts/2_taxonomy/2.06_rnv_evaluate_human_annotations.py --split test
 
 Reads, per platform:
-  inference:   <ANNOTATION_ROOT>/inference/<INFERENCE_SUBDIR>/<split>/<platform>/*.json   (2.01 output)
+  inference:   <ANNOTATION_ROOT>/inference/<INFERENCE_SUBDIR>/testval/<platform>/*.json   (2.01 output; only the paths of the split are evaluated)
   annotations: <ANNOTATION_ROOT>/annotation/<split>/<platform>/*.xlsx   with columns `final_path` and the label column
 and writes results/02_taxonomy/reports/<split>_human_eval.json (used by 2.07). Platforms
 without annotations are skipped with a message, so this can run before all annotations are in.
@@ -41,7 +41,7 @@ def main():
     result = {"split": args.split, "label_col": args.label_col, "platforms": {}}
     all_records, all_gold = [], {}
     for platform in PLATFORMS:
-        inf_files = sorted(glob.glob(os.path.join(config.inference_dir(args.split), platform, "*.json")))
+        inf_files = sorted(glob.glob(os.path.join(config.inference_dir("testval"), platform, "*.json")))   # the model ran once, on all annotated paths
         ann_files = sorted(glob.glob(os.path.join(config.annotation_dir(args.split), platform, args.annotation_pattern)))
         if not inf_files or not ann_files:
             print(f"{platform}: skipped (inference files: {len(inf_files)}, annotation files: {len(ann_files)})")
@@ -56,7 +56,8 @@ def main():
             raise SystemExit(f"{platform}: column {args.label_col!r} not in annotation files {ann_files}")
         ann = ann.dropna(subset=[args.label_col])      # sheets that are not annotated yet
         ann = ann[ann[args.label_col].astype(str).str.strip() != ""]
-        gold = dict(zip(ann["final_path"], ann[args.label_col]))
+        # several annotators label the same paths: the gold label is the most frequent one (a tie: the first annotator's)
+        gold = ann.groupby("final_path", sort=False)[args.label_col].agg(lambda x: x.value_counts(sort=False).idxmax()).to_dict()
 
         result["platforms"][platform] = evaluate(records, gold, labels)
         # Pooled: prefix paths with the platform, as the same path can occur on several platforms
