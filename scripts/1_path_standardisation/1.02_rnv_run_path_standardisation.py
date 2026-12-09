@@ -4,7 +4,7 @@ Path standardisation: does a path point to the same data as a path in the catalo
 The catalogue of a platform is its largest donation. For every input path the result is the catalogue path that holds
 the same data, or "NA". Two methods, chosen with PATH_STD (config / Makefile):
 
-  path_embed2026 (default)  src/inference/pathembed.py. The paths are cleaned in the ingest step (0.06, `make
+  path_embed2026 (default)  src/inference/pathembed.py. The paths are cleaned in the ingest step (0.04, `make
                     clean_paths`: no wrapper folders, no part numbers). Exact and clean matches need no model. For the
                     rest the model chooses among the SHORTLIST_K catalogue paths most similar to the path, chosen with
                     multilingual embeddings (PATH_EMBEDDING_MODEL), or none (prompt path_embed2026).
@@ -64,17 +64,17 @@ def first_csv(folder):
 # -------------------------------------------------------------------------------------------------------------
 
 def load_cleaned_catalogue(platform):
-    """(paths, clean paths) of the catalogue, from the ingest step 0.06."""
+    """(paths, clean paths) of the catalogue, from the ingest step 0.04."""
     config.require("CLEANED_CATALOGUE_DIR")
     folder = os.path.join(config.CLEANED_CATALOGUE_DIR, platform)
     if not os.path.isdir(folder):
-        raise SystemExit(f"{folder} does not exist: run `make clean_paths` (ingest step 0.06) first")
+        raise SystemExit(f"{folder} does not exist: run `make clean_paths` (ingest step 0.04) first")
     df = pd.read_csv(first_csv(folder), dtype=str).dropna(subset=[COL_PATH, "clean_path"]).drop_duplicates(COL_PATH)
     return df[COL_PATH].tolist(), df["clean_path"].tolist()
 
 
 def load_clean_map(platform):
-    """{path: clean path} for all merged structures of the platform, from the ingest step 0.06."""
+    """{path: clean path} for all merged structures of the platform, from the ingest step 0.04."""
     folder = os.path.join(config.CLEANED_STRUCTURES_DIR, platform)
     mapping = {}
     for f in sorted(glob.glob(os.path.join(folder, "*.csv"))):
