@@ -189,9 +189,9 @@ const CATEGORIES = [
  [16,"Third-party content","New category. Free text and media written by other people that appear in the user’s own spaces. Examples: posts by friends on the user’s timeline and comments by others on the user’s posts. Not 11: there is a relation between the author and the user. A tag or mention of the user is 9.","User-related data: semantically unspecified"],
  [17,"Unshared content","New category. Text and media the user created but did not share with anyone else. Examples: drafts, posts set to “only me” and notes to self.","User-related data: semantically unspecified"],
 ];
-// The model still uses the 15 labels of 12112026_annotation_instructions_DDP_topology.md: its label 6
-// (Extended profile) is shown as 6a and 6b. ITEMS and the CSV column llm_top5 keep the model's own ids.
-const SPLIT_IDS = {6: ["6a", "6b"]};
+// The model uses the 18 labels of the codebook of 3 December 2026 (6a and 6b are labels of their own), so no id of
+// the model needs to be split. SPLIT_IDS = {id: [ids shown instead]} is kept for a model with an older label set.
+const SPLIT_IDS = {};
 const CODEBOOK = "03122026";
 // BEGIN ITEMS
 const ITEMS = [
@@ -203,7 +203,9 @@ const ITEMS = [
   "top5": [
    2,
    1,
-   4
+   10,
+   4,
+   3
   ]
  },
  {
@@ -212,9 +214,11 @@ const ITEMS = [
   "platform": "Facebook",
   "path": "preferences/preferences/your_preferred_categories.json/label_values/vec/dict/ent_field_name",
   "top5": [
-   6,
    8,
-   4
+   4,
+   "6b",
+   1,
+   2
   ]
  },
  {
@@ -225,7 +229,9 @@ const ITEMS = [
   "top5": [
    8,
    7,
-   4
+   4,
+   11,
+   "6b"
   ]
  },
  {
@@ -234,9 +240,11 @@ const ITEMS = [
   "platform": "Instagram",
   "path": "user_data_tiktok.json/Tiktok Live/Go Live Settings/SettingsMap/Allow suggested LIVE hosts to invite you to co-host in LIVE",
   "top5": [
-   6,
+   "6a",
+   3,
    1,
-   2
+   2,
+   4
   ]
  },
  {
@@ -245,9 +253,11 @@ const ITEMS = [
   "platform": "Instagram",
   "path": "meta-2025-Dec-05-01-59-38/instagram-this_dutch_home-2025-12-05-ePQDb50C/your_instagram_activity/story_interactions/polls.json/story_activities_polls/title",
   "top5": [
-   14,
-   12,
-   9
+   16,
+   11,
+   15,
+   8,
+   7
   ]
  },
  {
@@ -258,7 +268,9 @@ const ITEMS = [
   "top5": [
    2,
    1,
-   10
+   3,
+   4,
+   5
   ]
  },
  {
@@ -269,7 +281,9 @@ const ITEMS = [
   "top5": [
    13,
    14,
-   15
+   16,
+   15,
+   17
   ]
  },
  {
@@ -278,9 +292,11 @@ const ITEMS = [
   "platform": "TikTok",
   "path": "TikTok Live/Go Live Settings/SettingsMap/Allow suggested LIVE hosts to invite you to co-host in LIVE",
   "top5": [
-   6,
+   "6a",
+   "6b",
    1,
-   2
+   2,
+   4
   ]
  },
  {
@@ -289,9 +305,11 @@ const ITEMS = [
   "platform": "TikTok",
   "path": "Profile/Autofill/Unit",
   "top5": [
-   6,
+   "6a",
+   "6b",
    5,
-   1
+   1,
+   2
   ]
  },
  {
@@ -301,8 +319,10 @@ const ITEMS = [
   "path": "data/saved-search.js/savedSearch/query",
   "top5": [
    15,
-   8,
-   6
+   17,
+   "6a",
+   3,
+   1
   ]
  },
  {
@@ -312,7 +332,9 @@ const ITEMS = [
   "path": "data/ads-revenue-sharing.js/adsRevenueSharing/payoutHistory",
   "top5": [
    4,
-   6,
+   1,
+   2,
+   3,
    5
   ]
  },
@@ -322,9 +344,11 @@ const ITEMS = [
   "platform": "X",
   "path": "data/ip-audit.js/ipAudit/loginPortNumber",
   "top5": [
-   1,
    2,
-   4
+   1,
+   10,
+   4,
+   3
   ]
  },
  {
@@ -333,9 +357,11 @@ const ITEMS = [
   "platform": "Facebook",
   "path": "preferences/preferences/dark_mode_settings.json/fbid",
   "top5": [
-   5,
+   "6a",
+   "6b",
    1,
-   6
+   2,
+   3
   ]
  },
  {
@@ -344,8 +370,10 @@ const ITEMS = [
   "platform": "Facebook",
   "path": "Takeout/Aplicación Home/HomeApp.json/Home App Data/unassigned_devices/state_changes/state/media/played_time_millis",
   "top5": [
-   4,
    11,
+   4,
+   8,
+   1,
    2
   ]
  },
@@ -355,9 +383,11 @@ const ITEMS = [
   "platform": "Instagram",
   "path": "preferences/preferences/reels_preferences.json/label_values/vec",
   "top5": [
-   6,
+   "6a",
+   4,
    8,
-   4
+   1,
+   2
   ]
  },
  {
@@ -366,9 +396,11 @@ const ITEMS = [
   "platform": "Instagram",
   "path": "preferences/settings/use_cross-app_messaging.json/settings_upgraded_to_cross_app_messaging/string_map_data/Time Upgraded/timestamp",
   "top5": [
-   6,
+   "6a",
+   3,
    1,
-   2
+   "6b",
+   7
   ]
  },
  {
@@ -377,9 +409,11 @@ const ITEMS = [
   "platform": "TikTok",
   "path": "App Settings/Settings/SettingsMap/Filter Comments",
   "top5": [
-   6,
+   "6a",
    1,
-   2
+   2,
+   "6b",
+   4
   ]
  },
  {
@@ -390,7 +424,9 @@ const ITEMS = [
   "top5": [
    8,
    11,
-   4
+   4,
+   1,
+   2
   ]
  },
  {
@@ -400,8 +436,10 @@ const ITEMS = [
   "path": "data/community-note-rating.js/communityNoteRating/helpfulnessLevel",
   "top5": [
    8,
-   11,
-   4
+   7,
+   3,
+   15,
+   11
   ]
  },
  {
@@ -411,8 +449,10 @@ const ITEMS = [
   "path": "data/manifest.js/dataTypes/momentsTweetsMedia/mediaDirectory",
   "top5": [
    14,
+   17,
+   16,
    11,
-   8
+   15
   ]
  }
 ];

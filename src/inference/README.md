@@ -34,7 +34,7 @@ Classify a path into the DDP topology (15 labels) with the three most likely lab
 | [report.py](report.py) | One self-contained HTML report per phase (smoke, test, validation): pytest result, summary, judge, human evaluation. |
 | [similarity.py](similarity.py) | Cosine similarity helpers to pick a small, diverse smoke sample (`select_diverse`). |
 
-Prompt: `kmetty2026` (`kmetty2026_simple` is a shorter variant).
+Prompt: `kmetty2026`: the codebook of 9 December 2026 (19 labels), five ranked labels.
 
 ## Shared
 
