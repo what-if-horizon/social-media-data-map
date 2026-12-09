@@ -55,11 +55,11 @@ REPORT_DIR = os.getenv("REPORT_DIR") or str(PROJ_ROOT / "results" / "02_taxonomy
 RESULTS_DIR = str(PROJ_ROOT / "results" / "02_taxonomy")
 
 DATA_TAX = os.getenv("DATA_TAX", "kmetty2026")              # key in PROMPTS in 2.01 and 2.02
-# Existing storage folder name for the output. kmetty2026 keeps the original folder; another prompt gets its own,
-# so that outputs of different prompts are never mixed.
-INFERENCE_SUBDIR = os.getenv("INFERENCE_SUBDIR") or "02_path_classification" + ("" if DATA_TAX == "kmetty2026" else f"_{DATA_TAX}")
+# Storage folder name for the output: every prompt gets its own, so that outputs of different prompts are never mixed.
+# (02_path_classification without a suffix holds the outputs of the earlier 15-label kmetty2026 prompt.)
+INFERENCE_SUBDIR = os.getenv("INFERENCE_SUBDIR") or f"02_path_classification_{DATA_TAX}"
 # Number of ranked labels the prompt asks for (and validate_record expects)
-N_PREDICTIONS = {"kmetty2026": 3, "kmetty2026_simple": 5}.get(DATA_TAX, 3)
+N_PREDICTIONS = {"kmetty2026": 5}.get(DATA_TAX, 5)
 COUNTRIES = os.getenv("COUNTRIES", "ES_NL")                 # tag in output file names
 MODEL_CONFIG = os.getenv("MODEL_CONFIG", "")                # configs/<file>.yaml of the taxonomy model
 MODEL_CONFIG_JUDGE = os.getenv("MODEL_CONFIG_JUDGE", "")    # configs/<file>.yaml of the judge
@@ -77,11 +77,15 @@ SHORTLIST_K = int(os.getenv("SHORTLIST_K", 15))              # candidates the mo
 # Multilingual sentence-transformers model for the shortlists (1.02); needs to be on disk, compute nodes have no internet
 PATH_EMBEDDING_MODEL = os.getenv("PATH_EMBEDDING_MODEL") or _join(MODEL_DIR, "sentence-transformers", "paraphrase-multilingual-MiniLM-L12-v2")
 REF_DIR = os.getenv("REF_DIR") or _join(ROOT_DIR, DATA_DIR, "00_ingest", "004_largest_donation")   # catalogue: largest donation per platform
-# Output of the path cleaning (0.06): the merged structures and the catalogue with a clean_path column next to final_path
+# Output of the path cleaning (0.04): the merged structures and the catalogue with a clean_path column next to final_path
 CLEANED_STRUCTURES_DIR = _join(ROOT_DIR, DATA_DIR, "00_ingest", "006_cleaned_structures")
 CLEANED_CATALOGUE_DIR = _join(ROOT_DIR, DATA_DIR, "00_ingest", "006_cleaned_largest_donation")
-TEST_N = int(os.getenv("TEST_N", 20))                     # paths per platform in the test set (2.03)
-VALIDATION_N = int(os.getenv("VALIDATION_N", 80))          # paths per platform in the validation set (2.03)
+TEST_N = int(os.getenv("TEST_N", 60))                     # paths in the test set, all platforms together (2.03)
+VALIDATION_N = int(os.getenv("VALIDATION_N", 240))        # paths in the validation set, all platforms together (2.03)
+BALANCE_POWER = float(os.getenv("BALANCE_POWER", 0.5))      # 2.03: platforms share the 300 paths in proportion to size**this (1 = proportional, 0 = equal)
+DIVERSE_PLATFORMS = ["facebook", "instagram"]              # 2.03: half of their sample is dissimilar paths (cosine below SMOKE_MAX_SIM)
+DIVERSE_SHARE = float(os.getenv("DIVERSE_SHARE", 0.5))     # 2.03: share of the sample of those platforms that is diverse
+ANNOTATION_PLATFORMS = ["facebook", "instagram", "tiktok", "x"]   # platforms that are annotated (no YouTube)
 
 EXAMPLES_POOL_N = int(os.getenv("EXAMPLES_POOL_N", 500))   # paths per platform the model labels for the examples (2.08)
 EXAMPLES_K = int(os.getenv("EXAMPLES_K", 3))                # example paths per platform and category (2.08)

@@ -2,18 +2,22 @@
 Build the annotation interface (annotation/annotation_interface.html) from the test and validation samples
 and the taxonomy output for them. YouTube is excluded.
 
-What the participant sees: two parts, each ordered by platform. Part 1 (first half of the paths) shows the model's
+What the participant sees: two parts, with the platforms mixed in random order. Part 1 (first half of the paths) shows the model's
 five labels plus "None of the above"; part 2 (second half) shows the full list of labels only. Which paths go to which
 part is random per platform and split. The split (test or validation) is not in the page.
 
   make taxonomy-sample                       # 2.03: test + validation samples
-  make annotation-run                        # 2.01 with kmetty2026_simple on test + validation, no YouTube (GPU jobs)
+  make taxonomy-run SPLIT=testval                        # 2.01 with kmetty2026 on test + validation, no YouTube (GPU jobs)
   make annotation-interface                  # 2.09: this script
+  make taxonomy-run SPLIT=smoke              # 2.01 with kmetty2026 on the smoke sample (GPU job)
   make annotation-interface-smoke            # same page from the smoke sample, to try the interface (20 paths)
 
+The labels are those of the prompt kmetty2026 (the codebook of 9 December 2026: 19 labels, ids 1 to 16 with 6a, 6b, 11a, 11b, 16a and 16b);
+the page (annotation/annotation_interface.html, the template) must have the same ids in CATEGORIES, which is checked.
+
 Paths:       <ANNOTATION_ROOT>/sample/<split>/<platform>/<platform>_<split>.csv   (column final_path)
-Predictions: <ANNOTATION_ROOT>/inference/02_path_classification_kmetty2026_simple/<split>/<platform>/*.json
-             (prompt kmetty2026_simple: five ranked labels; make annotation-run). They are shown to the
+Predictions: <ANNOTATION_ROOT>/inference/02_path_classification_kmetty2026/<split>/<platform>/*.json
+             (prompt kmetty2026: five ranked labels; make taxonomy-run SPLIT=testval). They are shown to the
              annotator in shuffled order. A path without valid predictions (not run, or "predictions": null) is shown
              with the full category table only.
 The script stops if predictions are missing, so a half-finished run does not reach the participants; pass
@@ -30,12 +34,12 @@ import re
 from pathlib import Path
 
 from src import config
+from src.inference import prompts
 
 REPO = Path(__file__).resolve().parents[2]
 HTML = REPO / "annotation" / "annotation_interface.html"
-INSTRUCTIONS = REPO / "annotation" / "12112026_annotation_instructions_DDP_topology.md"
 NAMES = {"facebook": "Facebook", "instagram": "Instagram", "tiktok": "TikTok", "x": "X"}  # no YouTube
-SPLITS = ["test", "validation"]
+SPLITS = ["testval"]
 TOP_N = 5
 
 parser = argparse.ArgumentParser()
@@ -47,16 +51,22 @@ if args.smoke:
     SPLITS = ["smoke"]
     args.allow_missing = True
 
-label_to_id = {m.group(2).strip(): int(m.group(1))
-               for m in re.finditer(r"^### (\d+)\. (.+)$", INSTRUCTIONS.read_text(), re.M)}
-assert len(label_to_id) == 15, f"expected 15 labels in {INSTRUCTIONS}, found {len(label_to_id)}"
+def category_id(number):
+    """1 -> 1, "6a" -> "6a": the ids of the codebook, as in CATEGORIES of the page."""
+    return int(number) if number.isdigit() else number
+
+
+# label -> id, from the numbered labels of the prompt (1. "Login data", 6a. "Extended profile: settings", ...)
+label_to_id = {m.group(2): category_id(m.group(1))
+               for m in re.finditer(r'^\s*(\d+[ab]?)\.\s+"(.+?)"\s*$', prompts.kmetty2026(), re.M)}
+page_ids = [category_id(x) for x in re.findall(r'^ \["?(\w+)"?,"', HTML.read_text(), re.M)]
+assert len(label_to_id) == 19, f"expected 19 labels in the prompt kmetty2026, found {len(label_to_id)}"
+assert sorted(map(str, label_to_id.values())) == sorted(map(str, page_ids)), \
+    f"the ids of the prompt {sorted(map(str, label_to_id.values()))} differ from CATEGORIES in {HTML.name}: {sorted(map(str, page_ids))}"
 
 
 INFERENCE = os.path.join(config.ANNOTATION_ROOT, "inference")
-# The smoke sample may only have been run with the older kmetty2026 prompt (three labels): use it as a fallback.
-PREDICTIONS_DIRS = [os.path.join(INFERENCE, "02_path_classification_kmetty2026_simple")]
-if args.smoke:
-    PREDICTIONS_DIRS.append(os.path.join(INFERENCE, "02_path_classification"))
+PREDICTIONS_DIRS = [os.path.join(INFERENCE, "02_path_classification_kmetty2026")]
 
 
 def load_predictions(split, platform):
@@ -94,13 +104,13 @@ if missing:
     for s_, p_, _ in missing:
         by[(s_, p_)] = by.get((s_, p_), 0) + 1
     print("No predictions for:", ", ".join(f"{s_}/{p_}: {n}" for (s_, p_), n in sorted(by.items())))
-    print("Run `make annotation-run` for these first.")
+    print("Run `make taxonomy-run SPLIT=testval` for these first.")
     if not args.allow_missing:
         raise SystemExit("Stopping; use --allow-missing to build without them.")
 
 # Two parts. Part 1 = the first half of the paths, with the model's suggestions; part 2 = the other half, full list only.
 # Within every platform and split, half of the paths (rounded up) go to part 1, chosen at random, so the part is not
-# confounded with platform or split. Each part is ordered by platform (NAMES order), shuffled within the platform.
+# confounded with platform or split. Each part is shuffled over all platforms.
 rng = random.Random(config.SEED)
 parts = {1: {pl: [] for pl in NAMES}, 2: {pl: [] for pl in NAMES}}
 for platform in NAMES:
@@ -113,11 +123,10 @@ for platform in NAMES:
 
 items = []
 for part in (1, 2):
-    for platform in NAMES:
-        group = parts[part][platform]
-        rng.shuffle(group)
-        for it in group:
-            items.append({"id": f"{platform}_{len(items)}", "part": part, **it})
+    group = [it for platform in NAMES for it in parts[part][platform]]
+    rng.shuffle(group)          # platforms mixed
+    for it in group:
+        items.append({"id": f"{it['platform'].lower()}_{len(items)}", "part": part, **it})
 print({f"part{pt}": sum(len(v) for v in parts[pt].values()) for pt in parts})
 
 out_file = HTML.with_name("annotation_interface_smoke.html") if args.smoke else HTML
@@ -125,7 +134,7 @@ html = HTML.read_text()   # the main page is the template, also for --smoke
 block = "// BEGIN ITEMS\nconst ITEMS = " + json.dumps(items, indent=1, ensure_ascii=False) + ";\n// END ITEMS"
 html = re.sub(r"// BEGIN ITEMS.*?// END ITEMS", lambda m: block, html, flags=re.S)
 if args.smoke:   # its own saved progress, and a visible title, so it is not mistaken for the real thing
-    html = html.replace('"ddp_annotation_v2"', '"ddp_annotation_smoke_v2"').replace("<title>DDP path annotation</title>", "<title>DDP path annotation (SMOKE TEST)</title>")
+    html = html.replace('"ddp_annotation_v3"', '"ddp_annotation_smoke_v3"').replace("<title>DDP path annotation</title>", "<title>DDP path annotation (SMOKE TEST)</title>")
     html = html.replace("<h1>Annotating paths in Digital Data Packages</h1>", "<h1>SMOKE TEST: Annotating paths in Digital Data Packages</h1>")
 out_file.write_text(html)
 print(f"{len(items)} paths ({len(items) - len(missing)} with predictions) -> {out_file}")
